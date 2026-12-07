@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="bg">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Клиентски домейн</title>
+    <style>
+        /* css/theme.css */
+        /* ==========================================================
+   Theme tokens – Groupama palette
+   Change colours here only; all other CSS uses these variables.
+   ========================================================== */
+        :root {
+            /* Brand – Groupama green */
+            --pri: #007A53;
+            /* primary green (buttons, active tab, links) */
+            --pri-d: #005A3C;
+            /* darker green (hover, brand text) */
+            --pri-bg: #E5F2EC;
+            /* light green tint (highlights, focus ring) */
+
+            /* Neutrals */
+            --bg: #F3F6F4;
+            --card: #FFFFFF;
+            --tx: #1E2A25;
+            --tx-2: #36453E;
+            /* labels, secondary body text */
+            --mut: #66736D;
+            --bd: #DDE5E0;
+            --bd-input: #C5D1CA;
+            --neu-bg: #EFF3F1;
+
+            /* Status */
+            --ok: #1B7A3E;
+            --ok-bg: #E6F5EB;
+            --wa: #9A5B00;
+            --wa-bg: #FFF4E0;
+            --info: #005A3C;
+            --info-bg: #E5F2EC;
+
+            --radius: 8px;
+        }
+    </style>
+    <style>
+        /* css/base.css */
+        /* Base / reset */
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--tx);
+            font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+            color: inherit
+        }
+
+        h2 {
+            margin: 0 0 4px;
+            font-size: 20px
+        }
+
+        h3 {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--mut);
+            margin: 22px 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        h3:first-of-type {
+            margin-top: 0
+        }
+
+        svg.i {
+            width: 16px;
+            height: 16px;
+            vertical-align: -3px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex: none
+        }
+
+        @keyframes r {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+    </style>
+    <style>
+        /* css/layout.css */
+        /* Top bar */
+        .top {
+            background: var(--card);
+            border-bottom: 1px solid var(--bd);
+            border-top: 4px solid var(--pri)
+        }
+
+        .top-in {
+            max-width: 1080px;
+            margin: auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            height: 60px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: var(--pri-d)
+        }
+
+        .brand span {
+            color: var(--mut);
+            font-weight: 500
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-left: auto;
+            align-self: stretch
+        }
+
+        .tabs button {
+            border: 0;
+            background: none;
+            padding: 0 18px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--mut);
+            border-bottom: 3px solid transparent
+        }
+
+        .tabs button.on {
+            color: var(--pri);
+            border-bottom-color: var(--pri)
+        }
+
+        .lang {
+            display: flex;
+            border: 1px solid var(--bd);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-left: 8px
+        }
+
+        .lang button {
+            border: 0;
+            background: #fff;
+            padding: 5px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--mut);
+            cursor: pointer
+        }
+
+        .lang button+button {
+            border-left: 1px solid var(--bd)
+        }
+
+        .lang button.on {
+            background: var(--pri);
+            color: #fff
+        }
+
+        /* Page */
+        .wrap {
+            max-width: 1080px;
+            margin: auto;
+            padding: 20px 24px 32px
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            padding: 24px 28px
+        }
+
+        .sub {
+            margin: 0 0 20px;
+            color: var(--mut)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 20px
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end
+        }
+
+        .row .fld {
+            flex: 1;
+            max-width: 340px
+        }
+
+        /* Stepper */
+        .stepper {
+            display: flex;
+            list-style: none;
+            margin: 0 0 20px;
+            padding: 0
+        }
+
+        .stepper li {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+            font-size: 13px;
+            color: var(--mut);
+            text-align: center
+        }
+
+        .stepper li::before {
+            content: "";
+            position: absolute;
+            top: 15px;
+            left: -50%;
+            width: 100%;
+            height: 2px;
+            background: var(--bd);
+            z-index: 0
+        }
+
+        .stepper li:first-child::before {
+            display: none
+        }
+
+        .stepper li.done::before,
+        .stepper li.cur::before {
+            background: var(--pri)
+        }
+
+        .stepper .n {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #fff;
+            border: 2px solid var(--bd);
+            font-weight: 700;
+            z-index: 1
+        }
+
+        .stepper li.cur {
+            color: var(--tx);
+            font-weight: 600
+        }
+
+        .stepper li.cur .n {
+            background: var(--pri);
+            border-color: var(--pri);
+            color: #fff
+        }
+
+        .stepper li.done .n {
+            background: var(--pri-bg);
+            border-color: var(--pri);
+            color: var(--pri)
+        }
+
+        .stepper li.done {
+            cursor: pointer
+        }
+
+        /* Description + footer */
+        .about {
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 14px 18px;
+            border-radius: 10px;
+            background: #fff;
+            border: 1px solid var(--bd);
+            border-left: 4px solid var(--pri);
+            font-size: 14px;
+            color: var(--tx-2)
+        }
+
+        .about svg {
+            color: var(--pri);
+            margin-top: 3px
+        }
+
+        .about p {
+            margin: 0
+        }
+
+        .about p+p {
+            margin-top: 4px;
+            color: var(--mut)
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px
+        }
+
+        .nav .sp {
+            flex: 1
+        }
+    </style>
+    <style>
+        /* css/components.css */
+        /* Form fields */
+        .fld {
+            display: flex;
+            flex-direction: column;
+            gap: 5px
+        }
+
+        .fld.wide {
+            grid-column: 1/-1
+        }
+
+        .fld label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--tx-2)
+        }
+
+        .fld input,
+        .fld select {
+            height: 40px;
+            border: 1px solid var(--bd-input);
+            border-radius: var(--radius);
+            padding: 0 12px;
+            background: #fff
+        }
+
+        .fld input:focus,
+        .fld select:focus {
+            outline: none;
+            border-color: var(--pri);
+            box-shadow: 0 0 0 3px var(--pri-bg)
+        }
+
+        .fld input[readonly] {
+            background: var(--neu-bg);
+            color: var(--mut)
+        }
+
+        .fld .was {
+            display: none;
+            font-size: 12px;
+            color: var(--mut)
+        }
+
+        .fld.changed input,
+        .fld.changed select {
+            border-color: var(--pri);
+            background: var(--pri-bg)
+        }
+
+        .fld .chg {
+            display: none;
+            color: var(--pri);
+            font-weight: 600
+        }
+
+        .fld.changed .chg {
+            display: inline
+        }
+
+        .fld.changed .was {
+            display: block
+        }
+
+        a.lnk {
+            color: var(--pri);
+            cursor: pointer;
+            text-decoration: underline;
+            margin-left: 6px
+        }
+
+        /* Buttons */
+        .btn {
+            height: 40px;
+            padding: 0 18px;
+            border-radius: var(--radius);
+            border: 1px solid var(--bd-input);
+            background: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--pri);
+            color: var(--pri)
+        }
+
+        .btn.pri {
+            background: var(--pri);
+            border-color: var(--pri);
+            color: #fff
+        }
+
+        .btn.pri:hover:not(:disabled) {
+            background: var(--pri-d);
+            color: #fff
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: default
+        }
+
+        .btn.sm {
+            height: 34px;
+            padding: 0 12px;
+            font-size: 14px
+        }
+
+        /* Messages & status chips */
+        .msg {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 12px 14px;
+            border-radius: var(--radius);
+            margin-top: 14px
+        }
+
+        .msg.ok {
+            background: var(--ok-bg);
+            color: var(--ok)
+        }
+
+        .msg.wa {
+            background: var(--wa-bg);
+            color: var(--wa)
+        }
+
+        .msg.in {
+            background: var(--info-bg);
+            color: var(--info)
+        }
+
+        .msg svg {
+            margin-top: 3px
+        }
+
+        .st {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+            white-space: nowrap
+        }
+
+        .st.ok {
+            background: var(--ok-bg);
+            color: var(--ok)
+        }
+
+        .st.wa {
+            background: var(--wa-bg);
+            color: var(--wa)
+        }
+
+        .st.neu {
+            background: var(--neu-bg);
+            color: var(--mut)
+        }
+
+        .st.in {
+            background: var(--pri-bg);
+            color: var(--pri)
+        }
+
+        /* DEMO controls (simulated integration outcomes) */
+        .demo {
+            font-size: 12px;
+            color: var(--mut);
+            display: flex;
+            align-items: center;
+            gap: 6px
+        }
+
+        .demo select {
+            height: 30px;
+            border: 1px dashed #9AAAA2;
+            border-radius: 6px;
+            padding: 0 6px;
+            background: #FAFCFB;
+            font-size: 13px
+        }
+
+        .demo b {
+            font-size: 10px;
+            letter-spacing: .06em;
+            background: #E6ECE9;
+            color: #4A5751;
+            padding: 1px 5px;
+            border-radius: 4px
+        }
+
+        /* Verification rows */
+        .trust {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 10px 14px;
+            background: var(--neu-bg);
+            border-radius: var(--radius);
+            margin-bottom: 14px
+        }
+
+        .vrow {
+            display: grid;
+            grid-template-columns: 36px 1fr auto;
+            gap: 14px;
+            align-items: start;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--bd)
+        }
+
+        .vrow:last-of-type {
+            border-bottom: 0
+        }
+
+        .vic {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--pri-bg);
+            color: var(--pri);
+            display: grid;
+            place-items: center
+        }
+
+        .vrow .lbl {
+            font-weight: 600
+        }
+
+        .vrow .val {
+            color: var(--mut);
+            font-size: 14px
+        }
+
+        .vrow .res {
+            margin-top: 6px
+        }
+
+        /* Contact verification (status + OTP action next to each contact) */
+        .cv {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 2px
+        }
+
+        .cv a.lnk {
+            margin-left: 0
+        }
+
+        .fld .cv input,
+        .cv input {
+            width: 110px;
+            height: 34px;
+            padding: 0 8px;
+            border: 1px solid var(--bd-input);
+            border-radius: var(--radius);
+            background: #fff;
+            text-align: center;
+            letter-spacing: .2em
+        }
+
+        .spin {
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--bd-input);
+            border-top-color: var(--pri);
+            border-radius: 50%;
+            animation: r .7s linear infinite
+        }
+
+        /* Summary boxes & compare table */
+        .sum {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px
+        }
+
+        .sbox {
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 14px 16px
+        }
+
+        .sbox .hd {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-weight: 600
+        }
+
+        .sbox dl {
+            margin: 0;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 3px 10px;
+            font-size: 14px
+        }
+
+        .sbox dt {
+            color: var(--mut)
+        }
+
+        .sbox dd {
+            margin: 0
+        }
+
+        .sbox dd .st {
+            white-space: normal;
+            margin: 3px 0 4px
+        }
+
+        dd.new {
+            color: var(--pri);
+            font-weight: 600
+        }
+
+        table.cmp {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px
+        }
+
+        table.cmp th,
+        table.cmp td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--bd)
+        }
+
+        table.cmp th {
+            font-size: 12px;
+            color: var(--mut);
+            text-transform: uppercase;
+            letter-spacing: .05em
+        }
+
+        td.old {
+            color: var(--mut);
+            text-decoration: line-through
+        }
+
+        td.nw {
+            color: var(--pri);
+            font-weight: 600
+        }
+
+        /* Completed screen */
+        .fin {
+            text-align: center;
+            padding: 8px 0
+        }
+
+        .fin .big {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 12px;
+            background: var(--ok-bg);
+            color: var(--ok)
+        }
+
+        .fin .big svg {
+            width: 32px;
+            height: 32px
+        }
+
+        .fin.warn .big {
+            background: var(--wa-bg);
+            color: var(--wa)
+        }
+
+        .acts {
+            display: inline-flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: left;
+            margin: 8px 0 4px
+        }
+
+        .acts div {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .acts svg {
+            color: var(--ok)
+        }
+
+        .fin .msg,
+        .fin table {
+            text-align: left
+        }
+
+        /* Simulated API request preview (address validation) */
+        .api {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--mut)
+        }
+
+        .api code {
+            font: 12px/1.4 ui-monospace, Consolas, monospace;
+            background: var(--neu-bg);
+            padding: 1px 6px;
+            border-radius: 4px;
+            color: var(--tx-2)
+        }
+
+        /* Structured address (as on the ID card) */
+        .btn.out {
+            border-color: var(--pri);
+            color: var(--pri)
+        }
+
+        .addr-btn {
+            min-width: 240px;
+            justify-content: center;
+            margin-bottom: 14px
+        }
+
+        .addr-q {
+            margin-bottom: 14px
+        }
+
+        .addr-q .msg {
+            margin-top: 0
+        }
+
+        .agrid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px 20px;
+            max-width: 680px
+        }
+
+        .agrid .fld.s2 {
+            grid-column-end: span 2
+        }
+
+        .agrid .fld.nl {
+            grid-column-start: 1
+        }
+
+        a.clr {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 14px;
+            font-size: 13px;
+            color: var(--mut);
+            cursor: pointer
+        }
+
+        a.clr:hover {
+            color: var(--pri)
+        }
+
+        .addr-was {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--mut)
+        }
+
+        /* Phone: country code + national number */
+        .tel {
+            display: flex;
+            gap: 8px
+        }
+
+        .tel select {
+            width: 104px;
+            flex: none
+        }
+
+        .tel input {
+            flex: 1;
+            min-width: 0
+        }
+
+        /* Client type selector (segmented) + proposal tag for legal-entity specifics */
+        .seg {
+            display: inline-flex;
+            border: 1px solid var(--bd-input);
+            border-radius: var(--radius);
+            overflow: hidden;
+            height: 40px;
+            align-self: flex-start
+        }
+
+        .seg button {
+            border: 0;
+            background: #fff;
+            padding: 0 16px;
+            font-weight: 600;
+            color: var(--mut);
+            cursor: pointer
+        }
+
+        .seg button+button {
+            border-left: 1px solid var(--bd-input)
+        }
+
+        .seg button.on {
+            background: var(--pri);
+            color: #fff
+        }
+
+        .tag {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--wa);
+            background: var(--wa-bg);
+            border: 1px dashed var(--wa);
+            padding: 1px 7px;
+            border-radius: 999px;
+            margin-left: 6px;
+            vertical-align: 1px
+        }
+
+        .hint {
+            margin: -4px 0 10px;
+            font-size: 13px;
+            color: var(--mut)
+        }
+    </style>
+    <style>
+        /* css/process.css */
+        /* Verification process tab: receive data → check channel → external check → set status */
+        .pctl {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px 24px;
+            align-items: flex-end;
+            margin-bottom: 16px
+        }
+
+        .pctl .fld>select {
+            min-width: 220px
+        }
+
+        .pflow {
+            list-style: none;
+            margin: 8px 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr);
+            gap: 6px
+        }
+
+        .pstep {
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #fff;
+            min-width: 0
+        }
+
+        .pstep.on {
+            border-color: var(--pri);
+            box-shadow: inset 0 3px 0 var(--pri)
+        }
+
+        .pstep.skip {
+            background: var(--neu-bg);
+            border-style: dashed;
+            color: var(--mut)
+        }
+
+        .pstep .ptop {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--pri)
+        }
+
+        .pstep.skip .ptop {
+            color: var(--mut)
+        }
+
+        .pstep .pn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--pri-bg);
+            color: var(--pri);
+            font-weight: 700;
+            font-size: 13px
+        }
+
+        .pstep.skip .pn {
+            background: #fff;
+            color: var(--mut);
+            border: 1px solid var(--bd)
+        }
+
+        .pstep .ph {
+            font-weight: 600
+        }
+
+        .pstep .pv {
+            font-size: 13px;
+            color: var(--mut);
+            overflow-wrap: anywhere
+        }
+
+        .pstep .st {
+            white-space: normal;
+            align-self: flex-start
+        }
+
+        .parr {
+            display: grid;
+            place-items: center;
+            color: var(--mut)
+        }
+
+        .ptab {
+            overflow-x: auto
+        }
+
+        table.cmp tr.cur td {
+            background: var(--pri-bg)
+        }
+
+        @media (max-width: 760px) {
+            .pflow {
+                grid-template-columns: 1fr
+            }
+
+            .parr svg {
+                transform: rotate(90deg)
+            }
+
+            .pctl .seg {
+                height: auto;
+                flex-wrap: wrap
+            }
+
+            .pctl .seg button {
+                min-height: 40px
+            }
+
+            /* Three tabs no longer fit beside the brand: tabs get their own scrollable row */
+            .top-in {
+                flex-wrap: wrap;
+                height: auto;
+                padding-top: 10px;
+                gap: 8px 16px
+            }
+
+            .tabs {
+                order: 3;
+                width: 100%;
+                margin-left: 0;
+                overflow-x: auto;
+                height: 46px
+            }
+
+            .tabs button {
+                white-space: nowrap;
+                padding: 0 12px
+            }
+
+            .lang {
+                margin-left: auto
+            }
+        }
+    </style>
+    <style>
+        /* css/responsive.css */
+        /* Mobile – loaded last so it overrides layout & components */
+        @media (max-width: 760px) {
+
+            .grid,
+            .sum {
+                grid-template-columns: 1fr
+            }
+
+            .stepper li span.t {
+                display: none
+            }
+
+            .vrow {
+                grid-template-columns: 36px 1fr
+            }
+
+            .vrow .demo {
+                grid-column: 2
+            }
+        }
+
+        @media (max-width: 760px) {
+            .agrid {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .addr-btn {
+                min-width: 0;
+                width: 100%
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top">
+        <div class="top-in">
+            <div class="brand"><span id="domain"></span></div>
+            <nav class="tabs"><button data-a="tab" data-v="create"></button><button data-a="tab"
+                    data-v="update"></button><button data-a="tab" data-v="process"></button></nav>
+            <div class="lang" role="group" aria-label="Language"><button data-a="lang" data-v="bg">BG</button><button
+                    data-a="lang" data-v="en">EN</button></div>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <ol class="stepper" id="stepper"></ol>
+        <section class="card" id="screen"></section>
+        <div class="about" id="about"></div>
+        <div class="nav">
+            <button class="btn" data-a="back" id="back"></button>
+            <button class="btn" data-a="reset" id="reset"></button>
+            <span class="sp"></span>
+            <button class="btn pri" data-a="next" id="next"></button>
+        </div>
+    </div>
+
+    <!-- Icon sprite (inline so <use href="#..."> works when opened from file://) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-check" viewBox="0 0 24 24">
+            <path d="M5 12l5 5L20 7" />
+        </symbol>
+        <symbol id="i-warn" viewBox="0 0 24 24">
+            <path d="M12 3l10 18H2L12 3z" />
+            <path d="M12 10v4M12 17.5v.5" />
+        </symbol>
+        <symbol id="i-info" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v6M12 7.5v.5" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-4-4" />
+        </symbol>
+        <symbol id="i-id" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="9" cy="11" r="2" />
+            <path d="M6 16c.5-1.5 1.7-2 3-2s2.5.5 3 2M15 10h3M15 13h3" />
+        </symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24">
+            <path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z" />
+            <circle cx="12" cy="9" r="2.5" />
+        </symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24">
+            <rect x="7" y="2" width="10" height="20" rx="2" />
+            <path d="M11 18h2" />
+        </symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="M3 7l9 6 9-6" />
+        </symbol>
+        <symbol id="i-x" viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6L6 18" />
+        </symbol>
+        <symbol id="i-left" viewBox="0 0 24 24">
+            <path d="M15 6l-6 6 6 6" />
+        </symbol>
+        <symbol id="i-right" viewBox="0 0 24 24">
+            <path d="M9 6l6 6-6 6" />
+        </symbol>
+        <symbol id="i-reset" viewBox="0 0 24 24">
+            <path d="M4 12a8 8 0 108-8 8 8 0 00-6 2.7M4 4v4h4" />
+        </symbol>
+        <symbol id="i-inbox" viewBox="0 0 24 24">
+            <path d="M3 13h5l2 3h4l2-3h5" />
+            <path d="M5 5h14l2 8v6H3v-6l2-8z" />
+        </symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24">
+            <path d="M12 3l8 3v6c0 4.5-3.5 8-8 9-4.5-1-8-4.5-8-9V6l8-3z" />
+        </symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" />
+        </symbol>
+        <symbol id="i-tag" viewBox="0 0 24 24">
+            <path d="M4 4h8l8 8-8 8-8-8V4z" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+        </symbol>
+    </svg>
+
+    <!-- Load order matters: each file uses globals from the ones above it.
+     Bump ?v= after changing CSS/JS so browsers do not use stale cached copies. -->
+    <script>/* js/i18n.js */
+        /* ---------- Translations (BG default) ---------- */
+        const I18N = {
+            bg: {
+                title: 'Клиентски домейн', lang_lbl: 'Език', domain: 'Клиентски домейн', tab_create: 'Създаване на клиент', tab_update: 'Актуализиране на клиент',
+                back: 'Назад', reset: 'Начало', cont: 'Продължи', create_btn: 'Създай клиент', save_btn: 'Запази промените', edit_btn: 'Редактирай данните', review_btn: 'Прегледай промените',
+                steps_create: ['Идентификация', 'Лични данни', 'Адрес и контакти', 'Проверка', 'Преглед', 'Завършено'],
+                steps_update: ['Търсене на клиент', 'Данни на клиента', 'Редакция', 'Промени и проверка', 'Запис', 'Завършено'],
+                f_name: 'Три имена', f_pin: 'ЕГН', f_idNo: 'Номер на лична карта', f_idValid: 'Лична карта – валидна до', f_address: 'Адрес', f_phone: 'Мобилен телефон', f_email: 'Имейл',
+                f_region: 'Област', f_municipality: 'Община', f_settlement: 'Населено място', f_postcode: 'Пощенски код', f_district: 'Квартал', f_street: 'Улица',
+                f_number: 'Номер', f_block: 'Блок', f_entrance: 'Вход', f_floor: 'Етаж', f_apt: 'Апарт.',
+                ph_district: 'напр. ж.к. Младост', ph_street: 'напр. ул. Неофит Бозвели', choose: '— Изберете —',
+                addr_search: 'Търси по град / п.код', addr_q_ph: 'Град или пощенски код', addr_nf: 'Няма намерено населено място. Изберете го от списъците.',
+                addr_clear: 'Изчисти данни', prev_addr: 'Предишен адрес:', a_block: 'бл.', a_entrance: 'вх.', a_floor: 'ет.', a_apt: 'ап.',
+                ph_name: 'Име, презиме и фамилия', ph_idNo: '9 цифри', ph_phone: '888 123 456', f_phoneCc: 'Код на държава', ph_email: 'name@example.com',
+                changed: ' · променено', previous: 'Предишна стойност:', undo: 'Отмени',
+                entry: 'Входна точка (канал)', event: 'Бизнес събитие', pin_ph: 'Въведете ЕГН', search: 'Търси', client_search: 'Търсене на клиент',
+                ep: { 'B2B': 'B2B', 'B2C': 'B2C', 'Brokers platform': 'Брокерска платформа', 'Bank system': 'Банкова система', 'INSAIO': 'INSAIO' },
+                ev: { offer: 'Регистриране на оферта', policy: 'Издаване на полица', annex: 'Промяна на полица (анекс)', claim: 'Регистриране на щета', agent: 'Регистриране на агент/брокер' },
+                evDone: { offer: 'Офертата е регистрирана', policy: 'Полицата е издадена', annex: 'Анексът е издаден', claim: 'Щетата е регистрирана', agent: 'Агентът/брокерът е регистриран' },
+                s0_create_h: 'Идентифициране на клиента', s0_update_h: 'Търсене на съществуващ клиент', s0_sub: 'Изберете бизнес събитието и потърсете клиента по ЕГН.',
+                m_exists: n => `Вече съществува клиент с това ЕГН (${n}). Използвайте`, m_found: (n, p) => `<b>Клиентът е намерен:</b> ${n} · ЕГН ${p}. Данните на клиента са заредени.`,
+                m_new: p => `<b>Не е намерен клиент</b> с ЕГН ${p}. Продължете с регистрация на нов клиент.`, m_none: 'Не е намерен клиент с това ЕГН. Използвайте',
+                instead: 'вместо това.',
+                c1_h: 'Лични данни и данни за самоличност', c1_sub: 'Въведете данните така, както са в документа за самоличност на клиента.', sec_id: 'Самоличност', sec_addr: 'Адрес', sec_contact: 'Контакти',
+                c2_h: 'Адрес и данни за контакт', c2_sub: 'Въведете адреса и данните за контакт на клиента.',
+                c3_h: 'Проверка на данните', c3_sub: 'Данните на новия клиент се проверяват по същия начин като актуализираните данни.',
+                c4_h: 'Преглед и създаване на клиент', c4_sub: 'Прегледайте данните и резултатите от проверките, след което създайте клиента.',
+                u1_h: 'Данни на клиента', u1_sub: 'Съответстват ли данните на документа за самоличност на клиента?', correct: 'Данните са коректни',
+                u2_h: 'Редакция на данните на клиента', u2_sub: 'Коригирайте неактуалните полета. Променените полета се открояват.',
+                u3_h: 'Преглед на промените и проверка', u3_sub: 'Проверяват се само променените данни.', changed_fields: 'Променени полета', verification: 'Проверка',
+                u4_h: 'Запис на промените', u4_sub: 'Потвърдете актуализираните данни. Променените стойности са в зелено.',
+                th_field: 'Поле', th_before: 'Преди', th_after: 'След',
+                g_id: 'Данни за самоличност', g_address: 'Адрес', g_phone: 'Мобилен телефон', g_email: 'Имейл', box_id: 'Самоличност', box_address: 'Адрес', box_contact: 'Контакти',
+                via: 'чрез', via_maps: 'Address Validation API (Google Maps по BPMN) – проверява се само дали адресът съществува', api_req: 'Изпратена заявка (оригиналният адрес):', via_sms: 'SMS код (OTP)', via_mail: 'код по имейл (OTP)', id_card: 'лична карта',
+                send_phone: 'Изпрати SMS код', send_email: 'Изпрати код по имейл', resend: 'Изпрати нов код',
+                channel: 'Канал:', ch_no: 'Недоверен канал', ch_yes: 'Доверен канал (T1)',
+                d_valid: 'Валидни', d_invalid: 'Невалидни данни', d_regix_down: 'Regix е недостъпен', d_match: 'Адресът е намерен', d_nomatch: 'Адресът не е намерен', d_down: 'Услугата е недостъпна',
+                no_changes: 'Няма променени данни, затова не е необходима проверка.', verify: 'Провери данните', checking: 'Проверка…',
+                confirm_code: 'Потвърди кода', no_confirm: 'Клиентът не потвърждава', otp_label: 'Код за потвърждение',
+                st_unchanged: 'Без промяна · не се проверява повторно', st_trusted: 'Пропусната · доверен канал (T1)', st_notyet: 'Все още не е проверено',
+                st_regix_ok: 'Потвърдено от Regix', st_regix_inv: 'Непроверено · невалидни данни', st_regix_down: 'Непроверено · Regix е недостъпен',
+                st_addr_ok: 'Адресът съществува', st_addr_nomatch: 'Непроверено · адресът не е намерен', st_addr_down: 'Непроверено · услугата е недостъпна',
+                st_sent_phone: 'SMS кодът е изпратен · очаква се клиентът', st_sent_email: 'Кодът е изпратен по имейл · очаква се клиентът',
+                st_ok_phone: 'Потвърден с SMS код', st_ok_email: 'Потвърден с код по имейл', st_none: 'Не е предоставен', st_kept: ' · без промяна, статусът се запазва',
+                st_pending: 'pending_confirmation', st_onfile: 'В системата',
+                warn_h: 'Някои данни не са проверени.', warn_t: 'Това не спира бизнес събитието. Данните се записват със съответния статус.',
+                done_create: 'Клиентът е създаден', done_update: 'Данните на клиента са актуализирани', done_confirm: 'Данните на клиента са потвърдени', done_warn: ' с предупреждения от проверката',
+                act_created: 'Клиентският запис е създаден', act_updated: 'Клиентският запис е актуализиран', act_nochange: 'Няма промени в данните на клиента', fictional: '(фиктивен)',
+                notice: '<b>Известие към потребителя:</b> данните на клиента не са актуализирани коректно, тъй като проверката е неуспешна:', saved: 'Записани промени', again: 'Започни отначало',
+                next_lbl: 'Следва:', open_lbl: 'Отворени въпроси:', open_pts: 'срок за валидност на OTP, правила за изпращане на OTP и правило по канал за проверка на адреса – все още не са определени. Независимата проверка на телефон и имейл е предложение за обсъждане на уъркшоп.',
+                /* Client type + legal entity (ЮЛ). Keys ending in _ul override the base key for legal entities. */
+                client_type: 'Тип клиент', type_fl: 'Физическо лице', type_ul: 'Юридическо лице', prop: 'Предложение · за потвърждение',
+                f_legalForm: 'Правна форма', f_regCountry: 'Държава на регистрация', f_repName: 'Име на представителя', f_repPin: 'ЕГН на представителя', f_repRole: 'Качество',
+                ph_repName: 'Име, презиме и фамилия', ph_repPin: '10 цифри', sec_rep: 'Законен представител',
+                rep_hint: 'Лицето, което представлява дружеството. Дали е задължително, колко представители и дали се изисква пълномощно – за обсъждане.',
+                g_rep: 'Законен представител', box_rep: 'Представител', st_rep: 'Въведено ръчно · не се проверява', via_rep: 'ръчно въвеждане',
+                via_id: 'Regix', api_req_reg: 'Симулирана заявка:',
+                steps_create_ul: ['Идентификация', 'Данни за дружеството', 'Адрес и контакти', 'Проверка', 'Преглед', 'Завършено'],
+                steps_update_ul: ['Търсене на клиент', 'Данни на дружеството', 'Редакция', 'Промени и проверка', 'Запис', 'Завършено'],
+                f_name_ul: 'Наименование', f_pin_ul: 'ЕИК/БУЛСТАТ', ph_name_ul: 'Наименование без правната форма', pin_ph_ul: 'Въведете ЕИК/БУЛСТАТ',
+                s0_sub_ul: 'Изберете бизнес събитието и потърсете дружеството по ЕИК/БУЛСТАТ.',
+                m_exists_ul: n => `Вече съществува клиент с този ЕИК (${n}). Използвайте`, m_found_ul: (n, p) => `<b>Дружеството е намерено:</b> ${n} · ЕИК ${p}. Данните на дружеството са заредени.`,
+                m_new_ul: p => `<b>Не е намерено дружество</b> с ЕИК ${p}. Продължете с регистрация на нов клиент – юридическо лице.`, m_none_ul: 'Не е намерено дружество с този ЕИК. Използвайте',
+                c1_h_ul: 'Данни за дружеството и представителя', c1_sub_ul: 'Въведете данните така, както са вписани в Търговския регистър.', sec_id_ul: 'Дружество',
+                sec_addr_ul: 'Седалище и адрес на управление', c2_sub_ul: 'Въведете седалището и адреса на управление и данните за контакт с дружеството.',
+                u1_sub_ul: 'Съответстват ли данните на актуалното вписване в Търговския регистър?',
+                g_id_ul: 'Данни за дружеството', g_address_ul: 'Адрес на управление', box_id_ul: 'Дружество', box_address_ul: 'Адрес на управление',
+                f_address_ul: 'Адрес на управление', prev_addr_ul: 'Предишен адрес на управление:',
+                via_id_ul: 'Търговски регистър (симулирано, интеграцията не е уточнена)',
+                d_valid_ul: 'Съвпада с регистъра', d_invalid_ul: 'Не съвпада с регистъра', d_regix_down_ul: 'Регистърът е недостъпен',
+                st_regix_ok_ul: 'Потвърдено от регистъра', st_regix_inv_ul: 'Непроверено · не съвпада с регистъра', st_regix_down_ul: 'Непроверено · регистърът е недостъпен',
+                open_pts_ul: 'полетата за юридически лица, изискванията за законен представител и правилата за проверка в Търговския регистър са предложения и изискват бизнес потвърждение. Срокът и правилата за OTP също не са определени.',
+                about_ul: {
+                    create: [
+                        ['Потребителят избира „Юридическо лице“, започва бизнес събитие и търси дружеството по ЕИК/БУЛСТАТ. Ако не бъде намерено, се регистрира нов клиент.', 'потърсете дружеството и продължете с въвеждане на данните.'],
+                        ['Потребителят въвежда наименованието, правната форма и държавата на регистрация, както и законния представител (предложение за обсъждане).', 'адрес на управление и данни за контакт.'],
+                        ['Потребителят въвежда седалището и адреса на управление и данните за контакт с дружеството. Всеки контакт се потвърждава отделно.', 'системата проверява въведените данни.'],
+                        ['При доверен канал (T1) проверки не се извършват. В останалите случаи данните за дружеството се сверяват с Търговския регистър (симулирано), адресът се изпраща в оригиналния си вид към Address Validation API, а контактите – с еднократен код. Представителят се записва без проверка. Неуспешна проверка не спира процеса.', null],
+                        ['Потребителят преглежда данните за дружеството, адреса, контактите и представителя преди създаването на клиента.', 'клиентът се създава и едновременно с това се издава документът.'],
+                        ['Клиентът – юридическо лице е създаден и бизнес събитието е завършено. Непроверените данни не блокират издаването – потребителят получава известие.', 'нов клиент или преминаване към Актуализиране на клиент.']
+                    ],
+                    update: [
+                        ['Потребителят избира „Юридическо лице“, започва бизнес събитие и търси дружеството по ЕИК/БУЛСТАТ. Данните на съществуващото дружество се зареждат.', 'преглед на заредените данни.'],
+                        ['Потребителят сравнява заредените данни с актуалното вписване в Търговския регистър. Ако всичко е коректно, не е необходима актуализация.', 'редакция на неактуалните данни или потвърждение, че са коректни.'],
+                        ['Потребителят коригира неактуалните полета – данни за дружеството, адрес на управление, контакти или представител. Всяко променено поле се откроява.', 'преглед на промените.'],
+                        ['Проверяват се само променените данни. При доверен канал (T1) проверките се пропускат. Представителят не се проверява. Неуспешна проверка не спира процеса.', null],
+                        ['Потребителят потвърждава промените преди запис.', 'данните на дружеството се записват и едновременно с това се издава документът.'],
+                        ['Данните на дружеството са актуализирани и бизнес събитието е завършено. Непроверените данни не блокират издаването – потребителят получава известие.', 'започване отначало или преминаване към Създаване на клиент.']
+                    ]
+                },
+                about: {
+                    create: [
+                        ['Потребителят започва бизнес събитие и търси клиента по ЕГН. Ако клиентът не бъде намерен, се регистрира нов клиент.', 'потърсете клиента и продължете с въвеждане на данните.'],
+                        ['Потребителят въвежда данните за самоличност от документа на клиента.', 'адрес и данни за контакт.'],
+                        ['Потребителят въвежда адреса по личната карта (област, община, населено място, улица/блок) и въвежда мобилен телефон и/или имейл. Всеки предоставен контакт може да бъде потвърден отделно – телефонът с SMS код, имейлът с код по имейл.', 'системата проверява въведените данни.'],
+                        ['При доверен канал (T1) проверки не се извършват. В останалите случаи данните за самоличност се проверяват в Regix, адресът се изпраща в оригиналния си вид към Address Validation API, който проверява само дали адресът съществува, телефонът – с SMS код, а имейлът – с код по имейл, независимо един от друг (предложение за уъркшоп). Непотвърденият контакт получава статус pending_confirmation. Неуспешна проверка не спира процеса – данните се записват като непроверени.', null],
+                        ['Потребителят преглежда данните и резултатите от проверките преди създаването на клиента.', 'клиентът се създава и едновременно с това се издава документът.'],
+                        ['Клиентът е създаден и бизнес събитието е завършено. Непроверените данни не блокират издаването – потребителят получава известие.', 'нов клиент или преминаване към Актуализиране на клиент.']
+                    ],
+                    update: [
+                        ['Потребителят започва бизнес събитие и търси клиента по ЕГН. Данните на съществуващия клиент се зареждат.', 'преглед на заредените данни.'],
+                        ['Потребителят сравнява заредените данни с документа за самоличност. Ако всичко е коректно, не е необходима актуализация.', 'редакция на неактуалните данни или потвърждение, че са коректни.'],
+                        ['Потребителят коригира неактуалните полета. Всяко променено поле се откроява заедно с предишната си стойност. Нов или променен контакт може да бъде потвърден директно до полето.', 'преглед на промените.'],
+                        ['Проверяват се само променените данни – непроменените не се проверяват повторно, а непроменените контакти запазват досегашния си статус. При доверен канал (T1) проверките се пропускат. Неуспешна проверка не спира процеса.', null],
+                        ['Потребителят потвърждава промените преди запис.', 'данните на клиента се записват и едновременно с това се издава документът.'],
+                        ['Данните на клиента са актуализирани и бизнес събитието е завършено. Непроверените данни не блокират издаването – потребителят получава известие.', 'започване отначало или преминаване към Създаване на клиент.']
+                    ]
+                }
+            },
+            en: {
+                title: 'Client Domain', lang_lbl: 'Language', domain: 'Client Domain', tab_create: 'Create Client', tab_update: 'Update Client',
+                back: 'Back', reset: 'Reset', cont: 'Continue', create_btn: 'Create client', save_btn: 'Save changes', edit_btn: 'Edit data', review_btn: 'Review changes',
+                steps_create: ['Identify client', 'Personal data', 'Address & contact', 'Verification', 'Review', 'Completed'],
+                steps_update: ['Find client', 'Client data', 'Edit data', 'Changes & verification', 'Save', 'Completed'],
+                f_name: 'Full name', f_pin: 'PIN (EGN)', f_idNo: 'ID card number', f_idValid: 'ID card valid until', f_address: 'Address', f_phone: 'Mobile phone', f_email: 'Email',
+                f_region: 'Region', f_municipality: 'Municipality', f_settlement: 'City / village', f_postcode: 'Postcode', f_district: 'District', f_street: 'Street',
+                f_number: 'No.', f_block: 'Block', f_entrance: 'Entrance', f_floor: 'Floor', f_apt: 'Apt.',
+                ph_district: 'e.g. Mladost', ph_street: 'e.g. Neofit Bozveli St.', choose: '— Select —',
+                addr_search: 'Search by city / postcode', addr_q_ph: 'City or postcode', addr_nf: 'No matching city or village. Select it from the lists.',
+                addr_clear: 'Clear data', prev_addr: 'Previous address:', a_block: 'bl.', a_entrance: 'entr.', a_floor: 'fl.', a_apt: 'apt.',
+                ph_name: 'First, middle and last name', ph_idNo: '9 digits', ph_phone: '888 123 456', f_phoneCc: 'Country code', ph_email: 'name@example.com',
+                changed: ' · changed', previous: 'Previous:', undo: 'Undo',
+                entry: 'Entry point', event: 'Business event', pin_ph: 'Enter PIN (EGN)', search: 'Search', client_search: 'Client search',
+                ep: { 'B2B': 'B2B', 'B2C': 'B2C', 'Brokers platform': 'Brokers platform', 'Bank system': 'Bank system', 'INSAIO': 'INSAIO' },
+                ev: { offer: 'Offer registration', policy: 'Policy issue', annex: 'Policy change (annex)', claim: 'Claim registration', agent: 'Agent/Broker registration' },
+                evDone: { offer: 'Offer registered', policy: 'Policy issued', annex: 'Annex issued', claim: 'Claim registered', agent: 'Agent/Broker registered' },
+                s0_create_h: 'Identify the client', s0_update_h: 'Find an existing client', s0_sub: 'Select the business event and search for the client by PIN (EGN).',
+                m_exists: n => `A client with this PIN already exists (${n}). Use`, m_found: (n, p) => `<b>Client found:</b> ${n} · PIN ${p}. The client record has been loaded.`,
+                m_new: p => `<b>No client found</b> with PIN ${p}. Continue to register a new client.`, m_none: 'No client found with this PIN. Use',
+                instead: 'instead.',
+                c1_h: 'Personal and identification data', c1_sub: 'Enter the data as shown on the client’s ID document.', sec_id: 'Identification', sec_addr: 'Address', sec_contact: 'Contact',
+                c2_h: 'Address and contact information', c2_sub: 'Enter the client’s address and contact details.',
+                c3_h: 'Data verification', c3_sub: 'The new client’s data is verified the same way as updated data.',
+                c4_h: 'Review and create client', c4_sub: 'Check the data and verification results, then create the client.',
+                u1_h: 'Client information', u1_sub: 'Does the data still match the client’s ID document?', correct: 'Data is correct',
+                u2_h: 'Edit client information', u2_sub: 'Change outdated fields. Changed fields are highlighted.',
+                u3_h: 'Review changes and verification', u3_sub: 'Only changed data is verified.', changed_fields: 'Changed fields', verification: 'Verification',
+                u4_h: 'Save changes', u4_sub: 'Confirm the updated client data. Changed values are shown in green.',
+                th_field: 'Field', th_before: 'Before', th_after: 'After',
+                g_id: 'Identification data', g_address: 'Address', g_phone: 'Mobile phone', g_email: 'Email', box_id: 'Identification', box_address: 'Address', box_contact: 'Contact',
+                via: 'via', via_maps: 'Address Validation API (Google Maps per BPMN) – checks only that the address exists', api_req: 'Request sent (original address):', via_sms: 'SMS code (OTP)', via_mail: 'email code (OTP)', id_card: 'ID card',
+                send_phone: 'Send SMS code', send_email: 'Send email code', resend: 'Send new code',
+                channel: 'Channel:', ch_no: 'Non-trusted channel', ch_yes: 'Trusted channel (T1)',
+                d_valid: 'Valid', d_invalid: 'Invalid ID data', d_regix_down: 'Regix unavailable', d_match: 'Address found', d_nomatch: 'Address not found', d_down: 'Service unavailable',
+                no_changes: 'No data was changed, so nothing needs to be verified.', verify: 'Verify data', checking: 'Checking…',
+                confirm_code: 'Confirm code', no_confirm: 'Client does not confirm', otp_label: 'OTP code',
+                st_unchanged: 'Unchanged · not verified again', st_trusted: 'Skipped · trusted channel (T1)', st_notyet: 'Not verified yet',
+                st_regix_ok: 'Verified by Regix', st_regix_inv: 'Not verified · invalid ID data', st_regix_down: 'Not verified · Regix unavailable',
+                st_addr_ok: 'Address exists', st_addr_nomatch: 'Not verified · address not found', st_addr_down: 'Not verified · service unavailable',
+                st_sent_phone: 'SMS code sent · waiting for client', st_sent_email: 'Email code sent · waiting for client',
+                st_ok_phone: 'Confirmed by SMS code', st_ok_email: 'Confirmed by email code', st_none: 'Not provided', st_kept: ' · unchanged, status kept',
+                st_pending: 'pending_confirmation', st_onfile: 'On file',
+                warn_h: 'Some data is not verified.', warn_t: 'This does not block the business event. The data is saved with its status.',
+                done_create: 'Client created', done_update: 'Client data updated', done_confirm: 'Client data confirmed', done_warn: ' with verification warnings',
+                act_created: 'Client record created', act_updated: 'Client record updated', act_nochange: 'No client data changed', fictional: '(fictional)',
+                notice: '<b>Notice to the user:</b> the client’s data was not updated properly because verification was unsuccessful:', saved: 'Changes saved', again: 'Start again',
+                next_lbl: 'Next:', open_lbl: 'Open points:', open_pts: 'OTP timeout period, OTP rules, and the channel rule for address checks are not yet defined. Independent phone and email verification is a proposal for workshop discussion.',
+                /* Client type + legal entity. Keys ending in _ul override the base key for legal entities. */
+                client_type: 'Client type', type_fl: 'Natural person', type_ul: 'Legal entity', prop: 'Proposal · to be confirmed',
+                f_legalForm: 'Legal form', f_regCountry: 'Country of registration', f_repName: 'Representative name', f_repPin: 'Representative PIN (EGN)', f_repRole: 'Capacity',
+                ph_repName: 'First, middle and last name', ph_repPin: '10 digits', sec_rep: 'Legal representative',
+                rep_hint: 'The person who represents the company. Whether it is mandatory, how many representatives, and whether a power of attorney is needed – for discussion.',
+                g_rep: 'Legal representative', box_rep: 'Representative', st_rep: 'Entered manually · not verified', via_rep: 'manual entry',
+                via_id: 'Regix', api_req_reg: 'Simulated request:',
+                steps_create_ul: ['Identify client', 'Company data', 'Address & contact', 'Verification', 'Review', 'Completed'],
+                steps_update_ul: ['Find client', 'Company data', 'Edit data', 'Changes & verification', 'Save', 'Completed'],
+                f_name_ul: 'Company name', f_pin_ul: 'EIK/BULSTAT', ph_name_ul: 'Name without the legal form', pin_ph_ul: 'Enter EIK/BULSTAT',
+                s0_sub_ul: 'Select the business event and search for the company by EIK/BULSTAT.',
+                m_exists_ul: n => `A client with this EIK already exists (${n}). Use`, m_found_ul: (n, p) => `<b>Company found:</b> ${n} · EIK ${p}. The company record has been loaded.`,
+                m_new_ul: p => `<b>No company found</b> with EIK ${p}. Continue to register a new legal entity client.`, m_none_ul: 'No company found with this EIK. Use',
+                c1_h_ul: 'Company and representative data', c1_sub_ul: 'Enter the data as registered in the Commercial Register.', sec_id_ul: 'Company',
+                sec_addr_ul: 'Registered office address', c2_sub_ul: 'Enter the registered office address and the company’s contact details.',
+                u1_sub_ul: 'Does the data still match the current Commercial Register entry?',
+                g_id_ul: 'Company data', g_address_ul: 'Registered office', box_id_ul: 'Company', box_address_ul: 'Registered office',
+                f_address_ul: 'Registered office', prev_addr_ul: 'Previous registered office:',
+                via_id_ul: 'Commercial Register (simulated, integration not yet defined)',
+                d_valid_ul: 'Matches the register', d_invalid_ul: 'Does not match the register', d_regix_down_ul: 'Register unavailable',
+                st_regix_ok_ul: 'Confirmed by the register', st_regix_inv_ul: 'Not verified · does not match the register', st_regix_down_ul: 'Not verified · register unavailable',
+                open_pts_ul: 'legal entity fields, legal representative requirements and Commercial Register verification rules are proposals that need business confirmation. OTP timeout and rules are not yet defined either.',
+                about_ul: {
+                    create: [
+                        ['The user selects “Legal entity”, starts a business event and searches for the company by EIK/BULSTAT. If it is not found, a new client is registered.', 'search, then continue to enter the company’s data.'],
+                        ['The user enters the company name, legal form and country of registration, plus the legal representative (proposal for discussion).', 'registered office and contact details.'],
+                        ['The user enters the registered office address and the company’s contact details. Each contact is confirmed separately.', 'the system verifies the entered data.'],
+                        ['From a trusted channel (T1), no checks run. Otherwise the company data is checked against the Commercial Register (simulated), the address is sent as entered to the Address Validation API, and contacts are confirmed by a one-time code. The representative is saved without verification. A failed check does not stop the process.', null],
+                        ['The user reviews the company data, address, contacts and representative before creating the client.', 'the client is created and the business document is issued at the same time.'],
+                        ['The legal entity client is created and the business event is completed. Unverified data does not block issuing; the user is notified instead.', 'start a new client or switch to Update Client.']
+                    ],
+                    update: [
+                        ['The user selects “Legal entity”, starts a business event and searches for the company by EIK/BULSTAT. The existing company record is loaded.', 'check the loaded data.'],
+                        ['The user compares the loaded data with the current Commercial Register entry. If everything is correct, nothing needs to be updated.', 'edit outdated data, or confirm that it is correct.'],
+                        ['The user corrects outdated fields – company data, registered office, contacts or representative. Each changed field is highlighted.', 'review the changes.'],
+                        ['Only changed data is verified. From a trusted channel (T1), the checks are skipped. The representative is not verified. A failed check does not stop the process.', null],
+                        ['The user confirms the changes before saving.', 'company data is saved and the business document is issued at the same time.'],
+                        ['The company data is updated and the business event is completed. Unverified data does not block issuing; the user is notified instead.', 'start again or switch to Create Client.']
+                    ]
+                },
+                about: {
+                    create: [
+                        ['The user starts a business event and searches for the client by PIN (EGN). If no client is found, a new client is registered.', 'search, then continue to enter the client’s data.'],
+                        ['The user enters the client’s identification data as shown on the ID document.', 'address and contact details.'],
+                        ['The user enters the address as on the ID card (region, municipality, city, street/block) and enters a mobile phone and/or email. Each contact provided can be confirmed separately: the phone by SMS code, the email by email code.', 'the system verifies the entered data.'],
+                        ['From a trusted channel (T1), no checks run. Otherwise: ID data via Regix, address sent as entered to the Address Validation API, which only checks that the address exists, phone via SMS code and email via email code, independently of each other (proposed for workshop). An unconfirmed contact gets pending_confirmation. A failed check does not stop the process; the data is saved as not verified.', null],
+                        ['The user reviews the data and the verification results before creating the client.', 'the client is created and the business document is issued at the same time.'],
+                        ['The client record is created and the business event is completed. Unverified data does not block issuing; the user is notified instead.', 'start a new client or switch to Update Client.']
+                    ],
+                    update: [
+                        ['The user starts a business event and searches for the client by PIN (EGN). The existing client record is loaded.', 'check the loaded data.'],
+                        ['The user compares the loaded data with the client’s ID document. If everything is correct, nothing needs to be updated.', 'edit outdated data, or confirm that it is correct.'],
+                        ['The user corrects outdated fields. Each changed field is highlighted with its previous value. A new or changed contact can be confirmed right next to its field.', 'review the changes.'],
+                        ['Only changed data is verified; unchanged data is not checked again, and unchanged contacts keep their existing status. From a trusted channel (T1), the checks are skipped. A failed check does not stop the process.', null],
+                        ['The user confirms the changes before saving.', 'client data is saved and the business document is issued at the same time.'],
+                        ['The client data is updated and the business event is completed. Unverified data does not block issuing; the user is notified instead.', 'start again or switch to Create Client.']
+                    ]
+                }
+            }
+        };
+
+        let LANG = 'bg';
+        let TYPE = 'fl';   // client type of the current flow; set by render()
+        /* For a legal entity a key "x_ul" overrides "x", so the shared screens read correctly for companies.
+           Falls back to EN, then to the key itself, so a missing text never shows as "undefined". */
+        const t = (k, ...a) => {
+            const pick = o => TYPE === 'ul' && o[k + '_ul'] !== undefined ? o[k + '_ul'] : o[k];
+            const v = pick(I18N[LANG]) ?? pick(I18N.en) ?? k;
+            return typeof v === 'function' ? v(...a) : v;
+        };
+    </script>
+    <script>/* js/data.js */
+        /* ---------- Fictional demo data & constants ---------- */
+        /* Predefined demo values that read differently per language are { bg, en } pairs.
+           BG is the original (as written on the ID document) and is what the simulated APIs receive.
+           Anything the user types replaces the pair with a plain string and is never translated. */
+        const L = (bg, en) => ({ bg, en });
+
+        /* Address nomenclature (small demo subset): region → municipality → settlement → postcode */
+        const PLACES = [
+            ['Варна', 'Varna', 'Варна', 'Varna', 'гр. Варна', 'Varna', '9000'],
+            ['Варна', 'Varna', 'Аксаково', 'Aksakovo', 'гр. Аксаково', 'Aksakovo', '9154'],
+            ['Монтана', 'Montana', 'Монтана', 'Montana', 'гр. Монтана', 'Montana', '3400'],
+            ['Монтана', 'Montana', 'Берковица', 'Berkovitsa', 'гр. Берковица', 'Berkovitsa', '3500'],
+            ['Монтана', 'Montana', 'Лом', 'Lom', 'гр. Лом', 'Lom', '3600'],
+            ['Пловдив', 'Plovdiv', 'Пловдив', 'Plovdiv', 'гр. Пловдив', 'Plovdiv', '4000'],
+            ['Пловдив', 'Plovdiv', 'Асеновград', 'Asenovgrad', 'гр. Асеновград', 'Asenovgrad', '4230'],
+            ['София (столица)', 'Sofia City', 'Столична', 'Stolichna', 'гр. София', 'Sofia', '1000']
+        ].map(([rb, re, mb, me, sb, se, pc]) => ({ region: L(rb, re), municipality: L(mb, me), settlement: L(sb, se), postcode: pc }));
+        const ADDR = ['region', 'municipality', 'settlement', 'postcode', 'district', 'street', 'number', 'block', 'entrance', 'floor', 'apt'];
+        const ADDR_SELECTS = ['region', 'municipality', 'settlement'];
+        const place = name => { const p = PLACES.find(x => x.settlement.bg === name); return { ...p }; };
+        const NO_ADDR = { district: '', street: '', number: '', block: '', entrance: '', floor: '', apt: '' };
+
+        const EXISTING = {
+            pin: '7805146258', name: L('Мария Иванова Петрова', 'Maria Ivanova Petrova'), idNo: '648213574', idValid: '2031-09-22',
+            ...place('гр. Монтана'), ...NO_ADDR, street: L('ул. Неофит Бозвели', 'Neofit Bozveli St.'), number: '40',
+            phoneCc: '+359', phone: '888 412 735', email: 'maria.petrova@example.com'
+        };
+        const NEW_CLIENT = {
+            pin: '9203152145', name: L('Георги Димитров Стоянов', 'Georgi Dimitrov Stoyanov'), idNo: '652904118', idValid: '2033-04-11',
+            ...place('гр. Пловдив'), ...NO_ADDR, street: L('ул. Г. С. Раковски', 'G. S. Rakovski St.'), number: '8',
+            phoneCc: '+359', phone: '899 274 160', email: 'georgi.stoyanov@example.com'
+        };
+        /* Update example: the client moved to Varna (housing estate address) and changed phone */
+        const EXAMPLE_CHANGES = {
+            ...place('гр. Варна'), ...NO_ADDR, district: L('ж.к. Младост', 'Mladost'), block: '120', entrance: L('Б', 'B'), floor: '4', apt: '15',
+            phone: '887 305 918'
+        };
+
+        /* ---------- Legal entities (ЮЛ) – fields and rules are proposals for business confirmation ---------- */
+        const LEGAL_FORMS = [L('ЕООД', 'EOOD (single-member Ltd.)'), L('ООД', 'OOD (Ltd.)'), L('ЕАД', 'EAD (single-member JSC)'), L('АД', 'AD (JSC)')];
+        const COUNTRIES = [L('България', 'Bulgaria'), L('Румъния', 'Romania'), L('Гърция', 'Greece'), L('Германия', 'Germany'), L('Австрия', 'Austria')];
+        const REP_ROLES = [L('Управител', 'Manager'), L('Изпълнителен директор', 'Executive Director'), L('Пълномощник', 'Proxy')];
+        /* Fields rendered as selects; the selected { bg, en } pair is stored, so it is translated too */
+        const OPTIONS = { legalForm: LEGAL_FORMS, regCountry: COUNTRIES, repRole: REP_ROLES };
+        const REP = ['repName', 'repPin', 'repRole'];
+
+        const EXISTING_UL = {
+            pin: '206815437', name: L('Дунав Логистик', 'Dunav Logistik'), legalForm: LEGAL_FORMS[0], regCountry: COUNTRIES[0],
+            ...place('гр. Лом'), ...NO_ADDR, street: L('ул. Пристанищна', 'Pristanishtna St.'), number: '12',
+            phoneCc: '+359', phone: '887 640 311', email: 'office@dunav-logistik.example',
+            repName: L('Петър Николов Василев', 'Petar Nikolov Vasilev'), repPin: '7511034169', repRole: REP_ROLES[0]
+        };
+        const NEW_CLIENT_UL = {
+            pin: '205739189', name: L('Тракия Агро', 'Trakia Agro'), legalForm: LEGAL_FORMS[1], regCountry: COUNTRIES[0],
+            ...place('гр. Асеновград'), ...NO_ADDR, street: L('ул. Цар Иван Асен II', 'Tsar Ivan Asen II St.'), number: '14',
+            phoneCc: '+359', phone: '889 155 402', email: 'office@trakia-agro.example',
+            repName: L('Елена Стоянова Маринова', 'Elena Stoyanova Marinova'), repPin: '8406270933', repRole: REP_ROLES[0]
+        };
+        /* Update example: the company moved its registered office to Varna and changed its email */
+        const EXAMPLE_CHANGES_UL = { ...place('гр. Варна'), ...NO_ADDR, street: L('бул. Приморски', 'Primorski Blvd.'), number: '71', email: 'info@dunav-logistik.example' };
+
+        /* Demo data per client type: fl = natural person (ФЛ), ul = legal entity (ЮЛ) */
+        const DEMO = {
+            fl: { existing: EXISTING, created: NEW_CLIENT, changes: EXAMPLE_CHANGES },
+            ul: { existing: EXISTING_UL, created: NEW_CLIENT_UL, changes: EXAMPLE_CHANGES_UL }
+        };
+        const CLIENT_DB = { fl: { [EXISTING.pin]: EXISTING }, ul: { [EXISTING_UL.pin]: EXISTING_UL } };
+        /* Verification status of the existing client's contacts, as stored in the system */
+        const CONTACT_STATUS_ON_FILE = { phone: 'confirmed', email: 'confirmed' };
+
+        /* Phone country codes (ISO code shown, so the list reads the same in BG and EN) */
+        const PHONE_CODES = [['BG', '+359'], ['RO', '+40'], ['GR', '+30'], ['TR', '+90'], ['RS', '+381'], ['MK', '+389'],
+        ['DE', '+49'], ['AT', '+43'], ['IT', '+39'], ['ES', '+34'], ['FR', '+33'], ['GB', '+44'], ['US', '+1']];
+
+        const ENTRY_POINTS = ['B2B', 'B2C', 'Brokers platform', 'Bank system', 'INSAIO'];
+        const EVENT_KEYS = ['offer', 'policy', 'annex', 'claim', 'agent'];
+        /* Per client type: the identification fields differ, address and contacts are shared.
+           SHOWN = fields as shown in review/compare (address sub-fields appear as one formatted address).
+           GROUPS = what is verified together (id → Regix for ФЛ / company registry for ЮЛ; rep is captured only). */
+        const ID_FIELDS = { fl: ['name', 'pin', 'idNo', 'idValid'], ul: ['name', 'pin', 'legalForm', 'regCountry'] };
+        const FIELDS = { fl: [...ID_FIELDS.fl, ...ADDR, 'phoneCc', 'phone', 'email'], ul: [...ID_FIELDS.ul, ...ADDR, 'phoneCc', 'phone', 'email', ...REP] };
+        const SHOWN_FIELDS = { fl: [...ID_FIELDS.fl, 'address', 'phone', 'email'], ul: [...ID_FIELDS.ul, 'address', 'phone', 'email', ...REP] };
+        /* Phone and email are independent contacts, each with its own verification (proposed rule) */
+        const CONTACTS = ['phone', 'email'];
+        const GROUPS = {
+            fl: { id: ['name', 'idNo', 'idValid'], address: ADDR, phone: ['phoneCc', 'phone'], email: ['email'] },
+            ul: { id: ['name', 'legalForm', 'regCountry'], address: ADDR, phone: ['phoneCc', 'phone'], email: ['email'], rep: REP }
+        };
+        const STEP_COUNT = 6;
+        const DEMO_REF = 'POL-2026-000417';
+    </script>
+    <script>/* js/state.js */
+        /* ---------- State ---------- */
+        /* type: 'fl' = natural person (ФЛ), 'ul' = legal entity (ЮЛ); same flows and screens for both */
+        function fresh(flow, type = 'fl', keep = {}) {
+            const isNew = flow === 'create', D = DEMO[type];
+            return {
+                flow, type, step: 0, pin: isNew ? D.created.pin : D.existing.pin, searched: false,
+                entry: isNew ? 'B2C' : 'Brokers platform', event: isNew ? 'policy' : 'annex', ...keep,
+                data: isNew ? { ...D.created } : { ...D.existing, ...D.changes }, orig: isNew ? null : { ...D.existing },
+                trusted: false, demo: { id: 'valid', address: 'success' }, checked: false, checking: false, otp: { phone: null, email: null }
+            };
+        }
+        const S = { flow: 'create', create: fresh('create'), update: fresh('update') };
+        const cur = () => S[S.flow];
+    </script>
+    <script>/* js/helpers.js */
+        /* ---------- Generic helpers ---------- */
+        const $ = s => document.querySelector(s);
+        /* Bilingual demo values: dv = shown in the current language, src = original (BG) sent to APIs */
+        const isPair = v => v !== null && typeof v === 'object';
+        const dv = v => isPair(v) ? v[LANG] : (v ?? '');
+        const src = v => isPair(v) ? v.bg : (v ?? '');
+        const esc = v => String(dv(v)).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const ic = (n, cls = '') => `<svg class="i ${cls}"><use href="#i-${n}"/></svg>`;
+        const vals = v => (isPair(v) ? [v.bg, v.en] : [String(v ?? '')]).map(x => x.trim());
+        const same = (a, b) => vals(a).some(x => vals(b).includes(x));
+        const chip = r => `<span class="st ${r.k}">${ic(r.k === 'ok' ? 'check' : r.k === 'wa' ? 'warn' : 'info')}${esc(r.t)}</span>`;
+
+        /* ---------- Change tracking ---------- */
+        const isContact = g => CONTACTS.includes(g);
+        const provided = (s, c) => !!String(dv(s.data[c])).trim();
+        const groupsOf = s => GROUPS[s.type];
+        const changedFields = s => s.orig ? FIELDS[s.type].filter(f => !same(s.data[f], s.orig[f])) : [];
+        const changedGroup = (s, g) => !s.orig || groupsOf(s)[g].some(f => !same(s.data[f], s.orig[f]));
+        /* A group needs verification if it is new/changed; a contact also has to be provided */
+        const needsCheck = (s, g) => changedGroup(s, g) && (!isContact(g) || provided(s, g));
+        const groupsToVerify = s => Object.keys(groupsOf(s)).filter(g => needsCheck(s, g));
+        /* Checks run by "Verify data": Regix / company registry + address (contacts use OTP, the representative is captured only) */
+        const dataChecks = s => groupsToVerify(s).filter(g => !isContact(g) && g !== 'rep');
+        /* Display name: a company is shown with its legal form, e.g. "Дунав Логистик ЕООД" */
+        const fullName = (s, d) => s.type === 'ul' ? `${dv(d.name)} ${dv(d.legalForm)}`.trim() : dv(d.name);
+        const clearChecks = s => { s.checked = false; s.otp = { phone: null, email: null }; };
+        /* ---------- Address ---------- */
+        /* One-line address in the given language; BG is the original sent to the Address Validation API */
+        function fmtAddr(d, lang = LANG) {
+            const v = k => String(isPair(d[k]) ? d[k][lang] : d[k] ?? '').trim();
+            const T = k => I18N[lang][k];
+            const street = lang === 'en' ? [v('number'), v('street')] : [v('street'), v('number')];
+            return [[v('settlement'), v('postcode')].filter(Boolean).join(' '), v('district'), street.filter(Boolean).join(' '),
+            ...['block', 'entrance', 'floor', 'apt'].map(k => v(k) && `${T('a_' + k)} ${v(k)}`)].filter(Boolean).join(', ');
+        }
+        /* Phone = country code + national number; empty number means no phone */
+        const fullPhone = d => String(d.phone ?? '').trim() ? `${d.phoneCc} ${String(d.phone).trim()}` : '';
+        const fieldChanged = (s, f) => f === 'address' || f === 'phone' ? changedGroup(s, f) : !same(s.data[f], s.orig[f]);
+        const shown = (d, f) => esc(f === 'address' ? fmtAddr(d) : f === 'phone' ? fullPhone(d) : d[f]) || '—';
+
+        /* Options for the linked selects (region → municipality → settlement) */
+        function addrOptions(s, f) {
+            let list = PLACES;
+            if (f !== 'region') list = list.filter(p => p.region.bg === src(s.data.region));
+            if (f === 'settlement') list = list.filter(p => p.municipality.bg === src(s.data.municipality));
+            return [...new Map(list.map(p => [p[f].bg, p[f]])).values()];
+        }
+        /* Choosing a level fills the levels below it with the first match and sets the postcode */
+        function setAddrLevel(s, f, bg) {
+            const lv = ADDR_SELECTS.slice(ADDR_SELECTS.indexOf(f));
+            const above = ADDR_SELECTS.slice(0, ADDR_SELECTS.indexOf(f));
+            const p = bg && PLACES.find(x => x[f].bg === bg && above.every(l => x[l].bg === src(s.data[l])));
+            lv.forEach(l => s.data[l] = p ? p[l] : '');
+            s.data.postcode = p ? p.postcode : '';
+        }
+        /* "Search by city / postcode": exact postcode or start of the settlement name (BG or EN) */
+        function findPlace(q) {
+            const norm = x => x.toLowerCase().replace(/^(гр|с)\.\s*/, '').trim();
+            q = norm(q || '');
+            return q ? PLACES.find(p => p.postcode === q || [p.settlement.bg, p.settlement.en].some(n => norm(n).startsWith(q))) : null;
+        }
+
+        /* Editing a field resets only the check it belongs to */
+        const resetFor = (s, f) => { if (f === 'phoneCc') f = 'phone'; if (REP.includes(f)) return; if (isContact(f)) s.otp[f] = null; else s.checked = false; };
+    </script>
+    <script>/* js/verification.js */
+        /* ---------- Verification result per group (mocked integrations) ---------- */
+        function result(s, g) {
+            if (isContact(g)) return contactResult(s, g);
+            const r = (k, key) => ({ k, t: t(key) });
+            if (!needsCheck(s, g)) return r('neu', 'st_unchanged');
+            if (g === 'rep') return r('neu', 'st_rep');   // representative: captured, not verified (proposal)
+            if (s.trusted) return r('ok', 'st_trusted');
+            if (!s.checked) return r('neu', 'st_notyet');
+            // For ЮЛ the same statuses read as company registry results (t() picks the *_ul texts)
+            if (g === 'id') return { valid: r('ok', 'st_regix_ok'), invalid: r('wa', 'st_regix_inv'), unavailable: r('wa', 'st_regix_down') }[s.demo.id];
+            return { success: r('ok', 'st_addr_ok'), noMatch: r('wa', 'st_addr_nomatch'), unavailable: r('wa', 'st_addr_down') }[s.demo.address];
+        }
+
+        /* Phone (SMS OTP) and email (Email OTP) – each with its own status (proposed rule) */
+        function contactResult(s, c) {
+            const r = (k, key, suffix = '') => ({ k, t: t(key) + suffix });
+            if (!provided(s, c)) return r('neu', 'st_none');
+            if (!needsCheck(s, c)) return CONTACT_STATUS_ON_FILE[c] === 'confirmed'   // unchanged: keep the stored status
+                ? r('ok', 'st_ok_' + c, t('st_kept')) : r('neu', 'st_pending', t('st_kept'));
+            if (s.trusted) return r('ok', 'st_trusted');
+            return { sent: r('in', 'st_sent_' + c), confirmed: r('ok', 'st_ok_' + c), pending: r('wa', 'st_pending') }[s.otp[c]] || r('neu', 'st_notyet');
+        }
+
+        const warnings = s => Object.keys(groupsOf(s)).map(g => ({ g, r: result(s, g) })).filter(x => x.r.k === 'wa');
+    </script>
+    <script>/* js/components.js */
+        /* ---------- Reusable UI pieces ---------- */
+        function field(s, f, opts = {}) {
+            const v = s.data[f], changed = opts.track && fieldChanged(s, f);
+            const input = f === 'phone'
+                ? `<div class="tel"><select data-f="phoneCc" aria-label="${t('f_phoneCc')}">${PHONE_CODES.map(([iso, cc]) => `<option value="${cc}" ${cc === s.data.phoneCc ? 'selected' : ''}>${iso} ${cc}</option>`).join('')}</select>
+      <input data-f="phone" type="tel" inputmode="tel" value="${esc(v)}" placeholder="${t('ph_phone')}"></div>`
+                : OPTIONS[f] || ADDR_SELECTS.includes(f)
+                    ? `<select data-f="${f}"><option value="">${t('choose')}</option>${(OPTIONS[f] || addrOptions(s, f)).map(o => `<option value="${esc(o.bg)}" ${o.bg === src(v) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+                    : `<input data-f="${f}" value="${esc(v)}" placeholder="${I18N[LANG]['ph_' + f] || ''}" ${opts.ro ? 'readonly' : ''} ${f === 'idValid' ? 'type="date"' : ''} ${f === 'email' ? 'type="email"' : ''}>`;
+            return `<div class="fld ${opts.wide ? 'wide' : ''} ${opts.cls || ''} ${changed ? 'changed' : ''}" data-w="${f}"><label>${t('f_' + f)}<span class="chg">${t('changed')}</span></label>
+    ${input}
+    ${isContact(f) ? contactCheck(s, f) : ''}
+    ${opts.track && opts.was !== false ? `<div class="was">${t('previous')} ${shown(s.orig, f)}<a class="lnk" data-a="undo" data-v="${f}">${t('undo')}</a></div>` : ''}</div>`;
+        }
+
+        /* Marks legal-entity specifics as proposals that still need business confirmation */
+        const propTag = s => s.type === 'ul' ? `<span class="tag">${t('prop')}</span>` : '';
+
+        /* Identification section: ФЛ = ID card data, ЮЛ = company data (same component, different fields) */
+        function idSection(s, track) {
+            const [name, pin, a, b] = ID_FIELDS[s.type];
+            return `<h3>${ic('id')}${t('sec_id')}${propTag(s)}</h3>
+    <div class="grid">${field(s, name, { wide: true, track })}${field(s, pin, { ro: true })}${field(s, a, { track })}${field(s, b, { track })}</div>
+    ${s.type === 'ul' ? repSection(s, track) : ''}`;
+        }
+        /* Lightweight legal representative (ЮЛ only) – for workshop discussion, not verified */
+        const repSection = (s, track) => `<h3>${ic('id')}${t('sec_rep')}${propTag(s)}</h3><p class="hint">${t('rep_hint')}</p>
+    <div class="grid">${field(s, 'repName', { wide: true, track })}${field(s, 'repPin', { track })}${field(s, 'repRole', { track })}</div>`;
+
+        /* Client type selector on the identification screen */
+        const typeSelector = s => `<div class="fld"><label>${t('client_type')}</label><div class="seg" role="group">
+    ${['fl', 'ul'].map(v => `<button data-a="type" data-v="${v}" class="${s.type === v ? 'on' : ''}" aria-pressed="${s.type === v}">${t('type_' + v)}</button>`).join('')}</div></div>`;
+
+        /* Structured address as on the ID card: linked selects, search by city/postcode, clear */
+        function addressBlock(s, track) {
+            const o = cls => ({ track, was: false, cls });
+            const search = s.addrSearch ? `<div class="row addr-q"><div class="fld"><input data-s="addrq" value="${esc(s.addrQ || '')}" placeholder="${t('addr_q_ph')}"></div>
+      <button class="btn" data-a="addr-find">${ic('search')}${t('search')}</button></div>
+      ${s.addrNotFound ? `<div class="msg wa">${ic('warn')}<div>${t('addr_nf')}</div></div>` : ''}` : '';
+            return `<button class="btn out addr-btn" data-a="addr-search">${t('addr_search')}${ic('search')}</button>${search}
+    <div class="agrid">${field(s, 'region', o('s2'))}${field(s, 'municipality', o('s2'))}
+      ${field(s, 'settlement', o('s2 nl'))}${field(s, 'postcode', o(''))}
+      ${field(s, 'district', o('s2 nl'))}
+      ${field(s, 'street', o('s2 nl'))}${field(s, 'number', o(''))}
+      ${field(s, 'block', o('nl'))}${field(s, 'entrance', o(''))}${field(s, 'floor', o(''))}${field(s, 'apt', o(''))}</div>
+    <a class="clr" data-a="addr-clear">${ic('x')}${t('addr_clear')}</a>
+    ${track ? `<div id="addr-was">${addrWas(s)}</div>` : ''}`;
+        }
+        const addrWas = s => changedGroup(s, 'address') ? `<div class="addr-was">${t('prev_addr')} ${shown(s.orig, 'address')}<a class="lnk" data-a="undo" data-v="address">${t('undo')}</a></div>` : '';
+
+        /* Verification status + action shown directly next to a contact (phone → SMS OTP, email → Email OTP) */
+        function contactCheck(s, c) {
+            const st = s.otp[c], active = needsCheck(s, c) && !s.trusted;
+            let act = '';
+            if (active && st === 'sent') act = `<input value="482913" aria-label="${t('otp_label')}">
+    <button class="btn sm pri" data-a="otp-ok" data-v="${c}">${t('confirm_code')}</button><a class="lnk" data-a="otp-no" data-v="${c}">${t('no_confirm')}</a>`;
+            else if (active && st !== 'confirmed') act = `<button class="btn sm" data-a="otp-send" data-v="${c}">${ic(c === 'phone' ? 'phone' : 'mail')}${t(st === 'pending' ? 'resend' : 'send_' + c)}</button>`;
+            return `<div class="cv" data-cv="${c}">${chip(result(s, c))}${act}</div>`;
+        }
+
+        const select = (key, val, opts) => `<select data-s="${key}">${opts.map(([v, l]) => `<option value="${v}" ${v === val ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+        const demoSel = (key, val, opts) => `<label class="demo"><b>DEMO</b>${select(key, val, opts)}</label>`;
+        const lnk = flow => `<a class="lnk" data-a="tab" data-v="${flow}">${t('tab_' + flow)}</a>`;
+
+        function searchScreen(s) {
+            let msg = '';
+            if (s.searched) {
+                const c = CLIENT_DB[s.type][s.pin.trim()];
+                if (c && s.flow === 'create') msg = `<div class="msg wa">${ic('warn')}<div>${t('m_exists', esc(fullName(s, c)))} ${lnk('update')} ${t('instead')}</div></div>`;
+                else if (c) msg = `<div class="msg ok">${ic('check')}<div>${t('m_found', esc(fullName(s, c)), esc(c.pin))}</div></div>`;
+                else if (s.flow === 'create') msg = `<div class="msg in">${ic('info')}<div>${t('m_new', esc(s.pin))}</div></div>`;
+                else msg = `<div class="msg wa">${ic('warn')}<div>${t('m_none')} ${lnk('create')} ${t('instead')}</div></div>`;
+            }
+            return `<h2>${t(s.flow === 'create' ? 's0_create_h' : 's0_update_h')}</h2>
+    <p class="sub">${t('s0_sub')}</p>
+    <div class="grid">
+      ${typeSelector(s)}<div></div>
+      <div class="fld"><label>${t('entry')}</label>${select('entry', s.entry, ENTRY_POINTS.map(e => [e, t('ep')[e]]))}</div>
+      <div class="fld"><label>${t('event')}</label>${select('event', s.event, EVENT_KEYS.map(e => [e, t('ev')[e]]))}</div>
+    </div>
+    <h3>${t('client_search')}</h3>
+    <div class="row"><div class="fld"><label>${t('f_pin')}</label><input data-s="pin" value="${esc(s.pin)}" placeholder="${t('pin_ph')}"></div>
+      <button class="btn" data-a="search">${ic('search')}${t('search')}</button></div><div id="srch">${msg}</div>`;
+        }
+
+        function verification(s) {
+            const groups = groupsToVerify(s);
+            if (!groups.length) return `<div class="msg in">${ic('info')}<div>${t('no_changes')}</div></div>`;
+            const rows = {
+                id: ['id', s.type === 'ul' ? `${fullName(s, s.data)} · ${t('f_pin')} ${s.data.pin} · ${dv(s.data.regCountry)}` : `${dv(s.data.name)} · ${t('id_card')} ${s.data.idNo}`, t('via_id'), demoSel('d-id', s.demo.id, [['valid', t('d_valid')], ['invalid', t('d_invalid')], ['unavailable', t('d_regix_down')]])],
+                address: ['pin', fmtAddr(s.data), t('via_maps'), demoSel('d-address', s.demo.address, [['success', t('d_match')], ['noMatch', t('d_nomatch')], ['unavailable', t('d_down')]])],
+                phone: ['phone', fullPhone(s.data), t('via_sms'), ''],
+                email: ['mail', s.data.email, t('via_mail'), ''],
+                rep: ['id', `${dv(s.data.repName)} · ${dv(s.data.repRole)}`, t('via_rep'), '']
+            };
+            const html = groups.map(g => {
+                const [icon, val, via, demo] = rows[g];
+                const res = isContact(g) ? contactCheck(s, g)
+                    : s.checking && !s.trusted ? `<span class="st neu"><i class="spin"></i>${t('checking')}</span>` : chip(result(s, g));
+                return `<div class="vrow"><div class="vic">${ic(icon)}</div>
+      <div><div class="lbl">${t('g_' + g)} <span class="val">· ${t('via')} ${via}</span>${g === 'id' || g === 'rep' ? propTag(s) : ''}</div><div class="val">${esc(val)}</div>
+      ${g === 'id' && s.type === 'ul' ? `<div class="api">${t('api_req_reg')} <code>{ "eik": "${esc(s.data.pin)}" }</code></div>` : ''}
+      ${g === 'address' ? `<div class="api">${t('api_req')} <code>{ "address": "${esc(fmtAddr(s.data, 'bg'))}" }</code></div>` : ''}
+      <div class="res">${res}</div></div>
+      ${s.trusted ? '' : demo}</div>`;
+            }).join('');
+            return `<div class="trust"><span>${t('channel')} <b>${esc(t('ep')[s.entry])}</b></span>
+      ${demoSel('trusted', String(s.trusted), [['false', t('ch_no')], ['true', t('ch_yes')]])}</div>
+    ${html}
+    ${!s.trusted && !s.checked && dataChecks(s).length ? `<div style="margin-top:14px"><button class="btn pri" data-a="verify" ${s.checking ? 'disabled' : ''}>${ic('check')}${t('verify')}</button></div>` : ''}`;
+        }
+
+        function summary(s, onFile) {
+            const onFileChip = c => CONTACT_STATUS_ON_FILE[c] === 'confirmed' ? { k: 'ok', t: t('st_ok_' + c) } : { k: 'neu', t: t('st_pending') };
+            const box = (g, fields) => {
+                const perField = g === 'contact';   // phone and email each carry their own status
+                return `<div class="sbox"><div class="hd">${t('box_' + g)}${perField ? '' : chip(onFile ? { k: 'neu', t: t('st_onfile') } : result(s, g))}</div>
+    <dl>${fields.map(f => `<dt>${t('f_' + f)}</dt><dd class="${s.orig && fieldChanged(s, f) ? 'new' : ''}">${shown(s.data, f)}
+      ${perField ? `<div>${chip(onFile ? onFileChip(f) : result(s, f))}</div>` : ''}</dd>`).join('')}</dl></div>`;
+            };
+            return `<div class="sum">${box('id', ID_FIELDS[s.type])}${box('address', ['address'])}${box('contact', CONTACTS)}${s.type === 'ul' ? box('rep', REP) : ''}</div>`;
+        }
+
+        function compare(s) {
+            const f = SHOWN_FIELDS[s.type].filter(k => fieldChanged(s, k));
+            return f.length ? `<table class="cmp"><tr><th>${t('th_field')}</th><th>${t('th_before')}</th><th>${t('th_after')}</th></tr>
+    ${f.map(k => `<tr><td>${t('f_' + k)}</td><td class="old">${shown(s.orig, k)}</td><td class="nw">${shown(s.data, k)}</td></tr>`).join('')}</table>` : '';
+        }
+
+        const warnBox = s => {
+            const w = warnings(s);
+            return w.length ? `<div class="msg wa">${ic('warn')}<div><b>${t('warn_h')}</b> ${w.map(x => `${t('g_' + x.g)}: ${esc(x.r.t)}`).join(' · ')}.<br>
+  ${t('warn_t')}</div></div>` : '';
+        };
+
+        function completed(s) {
+            const w = warnings(s), ch = changedFields(s).length;
+            const title = t(s.flow === 'create' ? 'done_create' : ch ? 'done_update' : 'done_confirm');
+            return `<div class="fin ${w.length ? 'warn' : ''}"><div class="big">${ic(w.length ? 'warn' : 'check')}</div>
+    <h2>${title}${w.length ? t('done_warn') : ''}</h2>
+    <div class="acts"><div>${ic('check')}${t(s.flow === 'create' ? 'act_created' : ch ? 'act_updated' : 'act_nochange')}</div>
+      <div>${ic('check')}${t('evDone')[s.event]} · ${DEMO_REF} <span class="val">${t('fictional')}</span></div></div>
+    ${w.length ? `<div class="msg wa">${ic('warn')}<div>${t('notice')}
+      ${w.map(x => `${t('g_' + x.g)} (${esc(x.r.t)})`).join(', ')}.</div></div>` : ''}
+    ${ch ? `<h3>${t('saved')}</h3>${compare(s)}` : ''}
+    <p style="margin-top:20px"><button class="btn" data-a="reset">${ic('reset')}${t('again')}</button></p></div>`;
+        }
+    </script>
+    <script>/* js/screens.js */
+        /* ---------- Screens per flow (index = step) ---------- */
+        const SCREENS = {
+            create: [
+                searchScreen,
+                s => `<h2>${t('c1_h')}</h2><p class="sub">${t('c1_sub')}</p>
+      ${idSection(s, false)}`,
+                s => `<h2>${t('c2_h')}</h2><p class="sub">${t('c2_sub')}</p>
+      <h3>${ic('pin')}${t('sec_addr')}</h3>${addressBlock(s, false)}
+      <h3>${ic('phone')}${t('sec_contact')}</h3><div class="grid">${field(s, 'phone')}${field(s, 'email')}</div>`,
+                s => `<h2>${t('c3_h')}</h2><p class="sub">${t('c3_sub')}</p>${verification(s)}`,
+                s => `<h2>${t('c4_h')}</h2><p class="sub">${t('c4_sub')}</p>${summary(s)}${warnBox(s)}`,
+                completed
+            ],
+            update: [
+                searchScreen,
+                s => `<h2>${t('u1_h')}</h2><p class="sub">${t('u1_sub')}</p>
+      ${summary({ ...s, data: s.orig, orig: null }, true)}
+      <div style="margin-top:18px;display:flex;gap:10px"><button class="btn" data-a="correct">${ic('check')}${t('correct')}</button>
+      <button class="btn pri" data-a="next">${t('edit_btn')}${ic('right')}</button></div>`,
+                s => `<h2>${t('u2_h')}</h2><p class="sub">${t('u2_sub')}</p>
+      ${idSection(s, true)}
+      <h3>${ic('pin')}${t('sec_addr')}</h3>${addressBlock(s, true)}
+      <h3>${ic('phone')}${t('sec_contact')}</h3><div class="grid">${field(s, 'phone', { track: true })}${field(s, 'email', { track: true })}</div>`,
+                s => `<h2>${t('u3_h')}</h2><p class="sub">${t('u3_sub')}</p>
+      ${changedFields(s).length ? `<h3>${t('changed_fields')}</h3>${compare(s)}<h3>${t('verification')}</h3>` : ''}${verification(s)}`,
+                s => `<h2>${t('u4_h')}</h2><p class="sub">${t('u4_sub')}</p>${summary(s)}${warnBox(s)}`,
+                completed
+            ]
+        };
+    </script>
+    <script>/* js/app.js */
+        /* ---------- Navigation ---------- */
+        function nextButton(s) {
+            if (s.step === 0) return { label: t('cont'), ok: s.searched && (s.flow === 'create') === !CLIENT_DB[s.type][s.pin.trim()] };
+            // Contact OTPs never block; only the Regix/address check has to be run (or skipped on T1)
+            if (s.step === 3) return { label: t('cont'), ok: s.trusted || s.checked || !dataChecks(s).length };
+            if (s.step === 4) return { label: t(s.flow === 'create' ? 'create_btn' : 'save_btn'), ok: true };
+            if (s.step === STEP_COUNT - 1) return null;
+            return { label: t(s.flow === 'update' && s.step === 1 ? 'edit_btn' : s.flow === 'update' && s.step === 2 ? 'review_btn' : 'cont'), ok: true };
+        }
+
+        function go(step) {
+            const s = cur();
+            // Past verification: every contact that needs confirmation and is not confirmed becomes pending_confirmation
+            if (step > 3 && !s.trusted) CONTACTS.forEach(c => { if (needsCheck(s, c) && s.otp[c] !== 'confirmed') s.otp[c] = 'pending'; });
+            s.step = step; render();
+        }
+
+        /* ---------- Render ---------- */
+        function render() {
+            const s = cur();
+            TYPE = s.type;   // texts with a *_ul variant switch for legal entities
+            document.documentElement.lang = LANG;
+            document.title = t('title');
+            $('.lang').setAttribute('aria-label', t('lang_lbl'));
+            $('#domain').textContent = t('domain');
+            document.querySelectorAll('.tabs button').forEach(b => { b.textContent = t('tab_' + b.dataset.v); b.classList.toggle('on', b.dataset.v === s.flow); });
+            document.querySelectorAll('.lang button').forEach(b => { b.classList.toggle('on', b.dataset.v === LANG); b.setAttribute('aria-pressed', b.dataset.v === LANG); });
+            $('#back').innerHTML = `${ic('left')}${t('back')}`;
+            $('#reset').innerHTML = `${ic('reset')}${t('reset')}`;
+            $('#stepper').innerHTML = t('steps_' + s.flow).map((label, i) => `<li class="${i < s.step ? 'done' : i === s.step ? 'cur' : ''}" ${i < s.step ? `data-a="goto" data-v="${i}"` : ''}>
+    <span class="n">${i < s.step ? ic('check') : i + 1}</span><span class="t">${label}</span></li>`).join('');
+            $('#screen').innerHTML = SCREENS[s.flow][s.step](s);
+            const [what, next] = t('about')[s.flow][s.step];
+            $('#about').innerHTML = `${ic('info')}<div><p>${what}</p><p>${next ? `${t('next_lbl')} ${next}` : `${t('open_lbl')} ${t('open_pts')}`}</p></div>`;
+            $('#back').disabled = s.step === 0;
+            const nb = nextButton(s), btn = $('#next');
+            btn.style.visibility = nb ? 'visible' : 'hidden';
+            if (nb) { btn.innerHTML = `${nb.label}${ic('right')}`; btn.disabled = !nb.ok; }
+        }
+
+        /* ---------- Events ---------- */
+        document.addEventListener('click', e => {
+            const tg = e.target.closest('[data-a]'); if (!tg) return;
+            const s = cur(), v = tg.dataset.v;
+            switch (tg.dataset.a) {
+                case 'lang': LANG = v; render(); break;
+                case 'tab': S.flow = v; render(); break;
+                case 'next': if (!tg.disabled) go(s.step + 1); break;
+                case 'back': go(Math.max(0, s.step - 1)); break;
+                case 'goto': go(+v); break;
+                case 'reset': S[s.flow] = fresh(s.flow, s.type); render(); break;
+                case 'type': if (v !== s.type) S[s.flow] = fresh(s.flow, v, { entry: s.entry, event: s.event }); render(); break;
+                case 'search': s.searched = true; if (s.flow === 'create') s.data.pin = s.pin.trim(); render(); break;
+                case 'correct': s.data = { ...s.orig }; clearChecks(s); go(3); break;
+                case 'undo': (groupsOf(s)[v] && v !== 'id' && v !== 'rep' ? groupsOf(s)[v] : [v]).forEach(f => s.data[f] = s.orig[f]); resetFor(s, v); render(); break;
+                case 'addr-search': s.addrSearch = !s.addrSearch; s.addrNotFound = false; render(); break;
+                case 'addr-find': {
+                    const p = findPlace(s.addrQ);
+                    s.addrNotFound = !p;
+                    if (p) { ADDR_SELECTS.forEach(l => s.data[l] = p[l]); s.data.postcode = p.postcode; s.addrSearch = false; s.checked = false; }
+                    render(); break;
+                }
+                case 'addr-clear': ADDR.forEach(f => s.data[f] = ''); s.checked = false; render(); break;
+                case 'verify':
+                    s.checking = true; render();
+                    setTimeout(() => { s.checking = false; s.checked = true; render(); }, 700);
+                    break;
+                case 'otp-send': s.otp[v] = 'sent'; render(); break;
+                case 'otp-ok': s.otp[v] = 'confirmed'; render(); break;
+                case 'otp-no': s.otp[v] = 'pending'; render(); break;
+            }
+        });
+
+        document.addEventListener('input', e => {
+            const s = cur(), f = e.target.dataset.f;
+            if (f && OPTIONS[f]) { s.data[f] = OPTIONS[f].find(o => o.bg === e.target.value) || ''; resetFor(s, f); render(); return; }
+            if (f && ADDR_SELECTS.includes(f)) { setAddrLevel(s, f, e.target.value); s.checked = false; render(); return; }
+            if (f) {
+                s.data[f] = e.target.value; resetFor(s, f);
+                const key = f === 'phoneCc' ? 'phone' : f;   // the country code belongs to the phone field
+                const was = document.getElementById('addr-was');   // keep the "previous address" line in sync
+                if (was && ADDR.includes(f)) was.innerHTML = addrWas(s);
+                if (s.orig) document.querySelector(`[data-w="${f}"]`)?.classList.toggle('changed', fieldChanged(s, key));
+                const cv = document.querySelector(`[data-cv="${key}"]`);   // refresh the contact status in place (keeps focus)
+                if (cv) cv.outerHTML = contactCheck(s, key);
+            }
+            if (e.target.dataset.s === 'addrq') s.addrQ = e.target.value;
+            if (e.target.dataset.s === 'pin') { s.pin = e.target.value; s.searched = false; $('#srch').innerHTML = ''; $('#next').disabled = true; }
+        });
+
+        document.addEventListener('keydown', e => {   // Enter in the city/postcode search runs the search
+            if (e.key === 'Enter' && e.target.dataset.s === 'addrq') document.querySelector('[data-a="addr-find"]')?.click();
+        });
+
+        document.addEventListener('change', e => {
+            const s = cur(), k = e.target.dataset.s; if (!k || k === 'pin' || k === 'addrq') return;
+            if (k === 'entry' || k === 'event') s[k] = e.target.value;
+            if (k === 'trusted') s.trusted = e.target.value === 'true';
+            if (k === 'd-id') s.demo.id = e.target.value;
+            if (k === 'd-address') s.demo.address = e.target.value;
+            if (k === 'trusted') clearChecks(s);
+            if (k === 'd-id' || k === 'd-address') s.checked = false;   // contact OTP statuses are independent
+            render();
+        });
+
+        render();
+    </script>
+    <script>/* js/process.js */
+        /* ---------- Verification process tab: receive data → check channel → external check → set status ----------
+           Shows the rules for identification data, address and contacts outside the create/update flows.
+           DEMO selectors simulate channel trust and the external system responses. */
+        Object.assign(I18N.bg, {
+            tab_process: 'Процес на верификация',
+            p_h: 'Процес на верификация на данни',
+            p_sub: 'Как се получават данните, проверява се каналът и се записва статус – за данни за самоличност, адрес и контакти. Изберете вид данни и канал, за да видите пътя.',
+            p_kind: 'Вид данни', p_k_id: 'Самоличност', p_k_address: 'Адрес', p_k_contact: 'Контакти',
+            p_entry: 'Канал на получаване', p_trust: 'Доверие в канала', p_level: 'Ниво на доверие в канала',
+            p_tr_yes: 'Доверен канал', p_tr_no: 'Недоверен канал',
+            p_lv_high: 'Високо ниво на доверие', p_lv_medium: 'Средно ниво на доверие', p_lv_low: 'Ниско ниво на доверие',
+            p_ext_id: 'Отговор от RegiX', p_ext_address: 'Отговор от Google Maps',
+            p_e_match_id: 'Съвпадение', p_e_nomatch_id: 'Несъвпадение', p_e_error_id: 'RegiX е недостъпен',
+            p_e_success_address: 'Успешен отговор', p_e_nomatch_address: 'Адресът не е открит', p_e_error_address: 'Google Maps е недостъпен',
+            p_s1: 'Получаване на данни', p_s2: 'Проверка на канала', p_s3: 'Външна проверка', p_s4: 'Записване на статус',
+            p_n2_trusted: 'Не е нужна външна проверка', p_n2_id: 'Записва се NOT_VERIFIED, следва RegiX', p_n2_address: 'Статус още не се записва, следва Google Maps',
+            p_n2_contact_hi: 'Високо доверие: приемат се както са получени', p_n2_contact_lo: 'Не е високо: няма външна проверка',
+            p_none: 'няма',
+            p_s3_id_fl: 'ГРАО / МВР: ЕГН, имена, дата на раждане, лична карта', p_s3_id_ul: 'Търговски регистър / БУЛСТАТ: ЕИК, наименование, статус',
+            p_s3_address: 'Проверява се дали адресът съществува', p_s3_contact: 'За контакти няма външна проверка',
+            p_skip_trusted: 'Пропуснато · доверен канал', p_skip_contact: 'Не се прилага за контакти',
+            p_st_VERIFIED: 'потвърдени', p_st_NOT_VERIFIED: 'непотвърдени', p_st_PENDING_VERIFICATION: 'изчаква повторен опит',
+            p_src_channel: 'източник: канал', p_src_regix: 'източник: RegiX', p_src_maps: 'източник: Google Maps',
+            p_pin_fl: 'ЕГН', p_pin_ul: 'ЕИК',
+            p_why_trusted: ch => `Каналът „${ch}“ е доверен, затова данните се приемат така, както са получени, със статус VERIFIED.`,
+            p_why_id: ch => `Каналът „${ch}“ не е доверен. Данните се записват като NOT_VERIFIED и се изпраща заявка към RegiX.`,
+            p_why_address: ch => `Каналът „${ch}“ не е доверен, затова адресът се изпраща към Google Maps API.`,
+            p_why_contact_hi: ch => `Каналът „${ch}“ е с високо ниво на доверие, затова контактите се записват като VERIFIED.`,
+            p_why_contact_lo: ch => `Каналът „${ch}“ не е с високо ниво на доверие. За контакти няма външна проверка, затова те се записват като NOT_VERIFIED.`,
+            p_res_match_id: 'RegiX потвърди данните, затова статусът се променя на VERIFIED.',
+            p_res_nomatch_id: 'Данните не съвпадат с регистъра, затова статусът остава NOT_VERIFIED.',
+            p_res_error_id: 'RegiX не отговори, затова статусът е PENDING_VERIFICATION и проверката се повтаря по-късно.',
+            p_res_success_address: 'Адресът е потвърден, затова статусът е VERIFIED.',
+            p_res_nomatch_address: 'Адресът не е открит, затова статусът е NOT_VERIFIED.',
+            p_res_error_address: 'Google Maps не отговори. Засега статусът е NOT_VERIFIED (отворен въпрос: собствен статус и повторен опит).',
+            p_rules_h: 'Правила по вид данни',
+            p_th: ['Данни', 'Доверен канал', 'Друг канал', 'Външна проверка', 'Резултат от проверката'],
+            p_rules: [
+                ['Самоличност', 'VERIFIED', 'NOT_VERIFIED, след това RegiX', 'RegiX (ФЛ: ГРАО / МВР; ЮЛ: Търговски регистър / БУЛСТАТ)', 'Съвпадение → VERIFIED · Несъвпадение → NOT_VERIFIED · Грешка → PENDING_VERIFICATION'],
+                ['Адрес', 'VERIFIED', 'Заявка към Google Maps', 'Google Maps API: дали адресът съществува', 'Успешен → VERIFIED · Иначе → NOT_VERIFIED'],
+                ['Контакти', 'VERIFIED (само при високо ниво на доверие)', 'NOT_VERIFIED', 'Няма', '—']
+            ],
+            p_about: 'Този екран показва правилата за верификация отделно от екраните за създаване и актуализиране. Изборите DEMO симулират доверието в канала и отговорите на външните системи.',
+            p_open: 'кои канали са доверени и как се определят нивата на доверие; правило за повторни опити след грешка в RegiX; дали грешка от Google Maps да има собствен статус. В екраните за създаване и актуализиране контактите се потвърждават с OTP, а тук зависят само от доверието в канала – това трябва да се съгласува.'
+        });
+        Object.assign(I18N.en, {
+            tab_process: 'Verification process',
+            p_h: 'Data verification process',
+            p_sub: 'How data is received, the channel is checked and a status is set – for identification data, address and contacts. Choose the data type and channel to see the path.',
+            p_kind: 'Data type', p_k_id: 'Identification', p_k_address: 'Address', p_k_contact: 'Contacts',
+            p_entry: 'Receiving channel', p_trust: 'Channel trust', p_level: 'Channel trust level',
+            p_tr_yes: 'Trusted channel', p_tr_no: 'Non-trusted channel',
+            p_lv_high: 'High trust level', p_lv_medium: 'Medium trust level', p_lv_low: 'Low trust level',
+            p_ext_id: 'RegiX response', p_ext_address: 'Google Maps response',
+            p_e_match_id: 'Match', p_e_nomatch_id: 'No match', p_e_error_id: 'RegiX unavailable',
+            p_e_success_address: 'Successful response', p_e_nomatch_address: 'Address not found', p_e_error_address: 'Google Maps unavailable',
+            p_s1: 'Receive data', p_s2: 'Check channel', p_s3: 'External check', p_s4: 'Set status',
+            p_n2_trusted: 'No external check needed', p_n2_id: 'NOT_VERIFIED is recorded, then RegiX', p_n2_address: 'No status yet, then Google Maps',
+            p_n2_contact_hi: 'High trust: accepted as received', p_n2_contact_lo: 'Not high: no external check',
+            p_none: 'none',
+            p_s3_id_fl: 'GRAO / Ministry of Interior: PIN, names, date of birth, ID card', p_s3_id_ul: 'Commercial Register / BULSTAT: UIC, name, status',
+            p_s3_address: 'Checks that the address exists', p_s3_contact: 'Contacts have no external check',
+            p_skip_trusted: 'Skipped · trusted channel', p_skip_contact: 'Not applicable to contacts',
+            p_st_VERIFIED: 'confirmed', p_st_NOT_VERIFIED: 'not confirmed', p_st_PENDING_VERIFICATION: 'waiting for a retry',
+            p_src_channel: 'source: channel', p_src_regix: 'source: RegiX', p_src_maps: 'source: Google Maps',
+            p_pin_fl: 'PIN', p_pin_ul: 'UIC',
+            p_why_trusted: ch => `The “${ch}” channel is trusted, so the data is accepted as received with status VERIFIED.`,
+            p_why_id: ch => `The “${ch}” channel is not trusted. The data is recorded as NOT_VERIFIED and a request is sent to RegiX.`,
+            p_why_address: ch => `The “${ch}” channel is not trusted, so the address is sent to the Google Maps API.`,
+            p_why_contact_hi: ch => `The “${ch}” channel has a high trust level, so the contacts are saved as VERIFIED.`,
+            p_why_contact_lo: ch => `The “${ch}” channel does not have a high trust level. Contacts have no external check, so they are saved as NOT_VERIFIED.`,
+            p_res_match_id: 'RegiX confirmed the data, so the status changes to VERIFIED.',
+            p_res_nomatch_id: 'The data does not match the register, so the status stays NOT_VERIFIED.',
+            p_res_error_id: 'RegiX did not respond, so the status is PENDING_VERIFICATION and the check is retried later.',
+            p_res_success_address: 'The address is confirmed, so the status is VERIFIED.',
+            p_res_nomatch_address: 'The address was not found, so the status is NOT_VERIFIED.',
+            p_res_error_address: 'Google Maps did not respond. For now the status is NOT_VERIFIED (open point: a separate status and a retry).',
+            p_rules_h: 'Rules by data type',
+            p_th: ['Data', 'Trusted channel', 'Other channel', 'External check', 'Result of the check'],
+            p_rules: [
+                ['Identification', 'VERIFIED', 'NOT_VERIFIED, then RegiX', 'RegiX (natural person: GRAO / Ministry of Interior; legal entity: Commercial Register / BULSTAT)', 'Match → VERIFIED · No match → NOT_VERIFIED · Error → PENDING_VERIFICATION'],
+                ['Address', 'VERIFIED', 'Request to Google Maps', 'Google Maps API: the address exists', 'Success → VERIFIED · Otherwise → NOT_VERIFIED'],
+                ['Contacts', 'VERIFIED (high trust level only)', 'NOT_VERIFIED', 'None', '—']
+            ],
+            p_about: 'This screen shows the verification rules separately from the create and update screens. The DEMO selectors simulate the channel trust and the responses of the external systems.',
+            p_open: 'which channels are trusted and how the trust levels are defined; the retry rule after a RegiX error; whether a Google Maps error should get its own status. In the create and update screens contacts are confirmed with an OTP, while here they depend only on channel trust – this needs to be aligned.'
+        });
+
+        S.process = { kind: 'id', type: 'fl', entry: 'Brokers platform', trusted: false, level: 'medium', ext: { id: 'match', address: 'success' } };
+
+        const P_KINDS = ['id', 'address', 'contact'];
+        const P_EXT = { id: ['match', 'nomatch', 'error'], address: ['success', 'nomatch', 'error'] };
+        const P_CHIP = { VERIFIED: 'ok', NOT_VERIFIED: 'wa', PENDING_VERIFICATION: 'neu' };
+
+        /* The rules: trusted channel → VERIFIED; contacts have no external check; otherwise the external result decides */
+        function pOutcome(p) {
+            const contact = p.kind === 'contact';
+            const trusted = contact ? p.level === 'high' : p.trusted;
+            if (trusted || contact) return { trusted, ext: null, status: trusted ? 'VERIFIED' : 'NOT_VERIFIED', src: 'channel' };
+            const e = p.ext[p.kind];
+            const status = e === 'match' || e === 'success' ? 'VERIFIED' : p.kind === 'id' && e === 'error' ? 'PENDING_VERIFICATION' : 'NOT_VERIFIED';
+            return { trusted, ext: e, status, src: p.kind === 'id' ? 'regix' : 'maps' };
+        }
+
+        const pStatus = st => `<span class="st ${P_CHIP[st]}">${ic(st === 'VERIFIED' ? 'check' : st === 'NOT_VERIFIED' ? 'warn' : 'info')}${st}</span>`;
+        const pSel = (key, val, opts, demo) => {
+            const sel = `<select data-p="${key}">${opts.map(([v, l]) => `<option value="${v}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+            return demo ? `<label class="demo"><b>DEMO</b>${sel}</label>` : sel;
+        };
+        const pSeg = (act, val, opts) => `<div class="seg" role="group">${opts.map(([v, l]) =>
+            `<button data-a="${act}" data-v="${v}" class="${v === val ? 'on' : ''}" aria-pressed="${v === val}">${esc(l)}</button>`).join('')}</div>`;
+
+        /* Example data of the new demo client (ФЛ or ЮЛ) for the chosen data type */
+        function pData(p) {
+            const d = DEMO[p.type].created;
+            if (p.kind === 'id') return `${dv(d.name)}${p.type === 'ul' ? ' ' + dv(d.legalForm) : ''} · ${t('p_pin_' + p.type)} ${d.pin}`;
+            if (p.kind === 'address') return fmtAddr(d);
+            return `${fullPhone(d)} · ${d.email}`;
+        }
+
+        function processScreen(p) {
+            const o = pOutcome(p), ch = t('ep')[p.entry], contact = p.kind === 'contact';
+            const trustCtl = contact
+                ? pSel('level', p.level, ['high', 'medium', 'low'].map(v => [v, t('p_lv_' + v)]), true)
+                : pSel('trusted', String(p.trusted), [['true', t('p_tr_yes')], ['false', t('p_tr_no')]], true);
+            const extCtl = contact ? '' : `<div class="fld"><label>${t('p_ext_' + p.kind)}</label>${pSel('ext', p.ext[p.kind], P_EXT[p.kind].map(v => [v, t(`p_e_${v}_${p.kind}`)]), true)}</div>`;
+            const trustChip = contact ? { k: p.level === 'high' ? 'ok' : 'wa', t: t('p_lv_' + p.level) } : { k: p.trusted ? 'ok' : 'wa', t: t(p.trusted ? 'p_tr_yes' : 'p_tr_no') };
+            const note2 = t(contact ? (o.trusted ? 'p_n2_contact_hi' : 'p_n2_contact_lo') : o.trusted ? 'p_n2_trusted' : 'p_n2_' + p.kind);
+            const skip3 = o.trusted || contact;
+            const body3 = skip3 ? `<span class="st neu">${t(contact ? 'p_skip_contact' : 'p_skip_trusted')}</span>`
+                : chip({ k: o.status === 'VERIFIED' ? 'ok' : o.status === 'PENDING_VERIFICATION' ? 'neu' : 'wa', t: t(`p_e_${o.ext}_${p.kind}`) });
+            const name3 = contact ? t('p_none') : p.kind === 'id' ? 'RegiX' : 'Google Maps API';
+            const src3 = contact ? t('p_s3_contact') : p.kind === 'id' ? t('p_s3_id_' + p.type) : t('p_s3_address');
+            const step = (n, cls, icon, head, body) => `<li class="pstep ${cls}"><div class="ptop"><span class="pn">${n}</span>${ic(icon)}</div><div class="ph">${head}</div>${body}</li>`;
+            const arr = `<li class="parr" aria-hidden="true">${ic('right')}</li>`;
+            const why = t('p_why_' + (contact ? (o.trusted ? 'contact_hi' : 'contact_lo') : o.trusted ? 'trusted' : p.kind), esc(ch)) + (o.ext ? ' ' + t(`p_res_${o.ext}_${p.kind}`) : '');
+            const msgK = { VERIFIED: 'ok', NOT_VERIFIED: 'wa', PENDING_VERIFICATION: 'in' }[o.status];
+            const rows = t('p_rules').map((r, i) => `<tr${P_KINDS[i] === p.kind ? ' class="cur"' : ''}>${r.map((c, j) => `<td>${j ? c : `<b>${c}</b>`}</td>`).join('')}</tr>`).join('');
+            return `<h2>${t('p_h')}</h2><p class="sub">${t('p_sub')}</p>
+    <div class="pctl">
+      <div class="fld"><label>${t('p_kind')}</label>${pSeg('p-kind', p.kind, P_KINDS.map(k => [k, t('p_k_' + k)]))}</div>
+      <div class="fld"><label>${t('client_type')}</label>${pSeg('p-type', p.type, ['fl', 'ul'].map(v => [v, t('type_' + v)]))}</div>
+    </div>
+    <div class="pctl">
+      <div class="fld"><label>${t('p_entry')}</label>${pSel('entry', p.entry, ENTRY_POINTS.map(e => [e, t('ep')[e]]))}</div>
+      <div class="fld"><label>${t(contact ? 'p_level' : 'p_trust')}</label>${trustCtl}</div>
+      ${extCtl}
+    </div>
+    <ol class="pflow">
+      ${step(1, 'on', 'inbox', t('p_s1'), `<div class="pv">${esc(pData(p))}</div>`)}${arr}
+      ${step(2, 'on', 'shield', t('p_s2'), `<div class="pv">${esc(ch)}</div>${chip(trustChip)}<div class="pv">${note2}</div>`)}${arr}
+      ${step(3, skip3 ? 'skip' : 'on', 'globe', `${t('p_s3')} · ${name3}`, `<div class="pv">${src3}</div>${body3}`)}${arr}
+      ${step(4, 'on', 'tag', t('p_s4'), `${pStatus(o.status)}<div class="pv">${t('p_st_' + o.status)} · ${t('p_src_' + o.src)}</div>`)}
+    </ol>
+    <div class="msg ${msgK}">${ic(msgK === 'ok' ? 'check' : msgK === 'wa' ? 'warn' : 'info')}<div>${why}</div></div>
+    <h3 style="margin-top:26px">${t('p_rules_h')}</h3>
+    <div class="ptab"><table class="cmp"><tr>${t('p_th').map(h => `<th>${h}</th>`).join('')}</tr>${rows}</table></div>`;
+        }
+
+        /* The process tab has no stepper or back/next: wrap render() so the create/update flows stay unchanged */
+        const renderFlows = render;
+        render = function () {
+            const proc = S.flow === 'process';
+            document.getElementById('stepper').style.display = proc ? 'none' : '';
+            document.querySelector('.nav').style.display = proc ? 'none' : '';
+            if (!proc) return renderFlows();
+            TYPE = 'fl';
+            document.documentElement.lang = LANG;
+            document.title = t('title');
+            document.querySelector('.lang').setAttribute('aria-label', t('lang_lbl'));
+            document.getElementById('domain').textContent = t('domain');
+            document.querySelectorAll('.tabs button').forEach(b => { b.textContent = t('tab_' + b.dataset.v); b.classList.toggle('on', b.dataset.v === 'process'); });
+            document.querySelectorAll('.lang button').forEach(b => { b.classList.toggle('on', b.dataset.v === LANG); b.setAttribute('aria-pressed', b.dataset.v === LANG); });
+            document.getElementById('screen').innerHTML = processScreen(S.process);
+            document.getElementById('about').innerHTML = `${ic('info')}<div><p>${t('p_about')}</p><p>${t('open_lbl')} ${t('p_open')}</p></div>`;
+        };
+
+        document.addEventListener('click', e => {
+            const tg = e.target.closest('[data-a]'); if (!tg || S.flow !== 'process') return;
+            if (tg.dataset.a === 'p-kind') { S.process.kind = tg.dataset.v; render(); }
+            if (tg.dataset.a === 'p-type') { S.process.type = tg.dataset.v; render(); }
+        });
+        document.addEventListener('change', e => {
+            const k = e.target.dataset.p; if (!k) return;
+            const p = S.process, v = e.target.value;
+            if (k === 'entry') p.entry = v;
+            if (k === 'trusted') p.trusted = v === 'true';
+            if (k === 'level') p.level = v;
+            if (k === 'ext') p.ext[p.kind] = v;
+            render();
+        });
+
+        render();
+    </script>
+</body>
+
+</html>
